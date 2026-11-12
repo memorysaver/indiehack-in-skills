@@ -75,7 +75,7 @@ Compare a still of each venue stop with its source photo before you render the p
 1. Still frames at every camera key (and halfway through moves). Check the quality bar in [perspective-illusion](../perspective-illusion/SKILL.md).
 2. A half-size 30 fps preview of the whole 36 s loop, with `?ui=0` so lettering does not hide the picture.
 3. The full plate in one-second chunks (`render_chunks.sh`). An interrupted run continues where it stopped. Concatenate to `base.mp4`. This film used software rendering (SwiftShader) and took on the order of an hour for the whole loop; a GPU is faster.
-4. Do not bake titles or cards into the plate. Editions are a later overlay — ask how the cards should be done in [venue-cards](../../sound-and-packaging/venue-cards/SKILL.md), then compose in [picture-and-sound](../../sound-and-packaging/picture-and-sound/SKILL.md).
+4. Do not bake titles or cards into the plate. Editions are a later overlay — ask how the cards should be done in [venue-cards](../../sound-and-packaging/venue-cards/SKILL.md), ask how the music and sound should be done in [rhythm-and-sound](../../sound-and-packaging/rhythm-and-sound/SKILL.md), then compose in [picture-and-sound](../../sound-and-packaging/picture-and-sound/SKILL.md). The keys in the plate must already sit on the beat grid from rhythm-and-sound Step 1.
 
 ## Quality bar (this step)
 
@@ -87,4 +87,4 @@ Compare a still of each venue stop with its source photo before you render the p
 
 ## Hand-off
 
-Give `base.mp4` and the camera keys to picture-and-sound. Give stills and the blink check to [qa-and-publish](../../qa-and-publish/SKILL.md).
+Give `base.mp4` and the camera keys to [rhythm-and-sound](../../sound-and-packaging/rhythm-and-sound/SKILL.md) (cue times are derived from them) and [picture-and-sound](../../sound-and-packaging/picture-and-sound/SKILL.md) (overlay and mux). Give stills and the blink check to [qa-and-publish](../../qa-and-publish/SKILL.md).

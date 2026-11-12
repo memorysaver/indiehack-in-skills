@@ -176,7 +176,7 @@ The film is a 36 s loop at 120 BPM (18 bars, 500 ms per beat). Card times are in
 | 4 | ushi | 21500 `ushi` → 24500 `ushi2` | 21500–25400 | 3.90 s | Same building, camera pushes up to 4F |
 | 5 | mag8 | 27500 `mag` → 30500 `mag2` | 27500–31500 | 4.00 s | MAGNET roof deck |
 
-Entrance: 380 ms back-out, alpha ramps in about twice as fast as the motion. Exit: 260 ms smoothstep, starting 260 ms before `t1`. The next card is allowed to meet the previous exit (Nishimura is gone by 10750, Starbucks starts at 11000). Score pops and a rising bell are listed in [picture-and-sound](../picture-and-sound/SKILL.md); do not retime them independently of `t0`.
+Entrance: 380 ms back-out, alpha ramps in about twice as fast as the motion. Exit: 260 ms smoothstep, starting 260 ms before `t1`. The next card is allowed to meet the previous exit (Nishimura is gone by 10750, Starbucks starts at 11000). Score pops and a rising bell land on each `t0`; the score is designed in [rhythm-and-sound](../rhythm-and-sound/SKILL.md). Do not retime them independently of `t0`.
 
 At 32.5 s the camera returns to the flat picture. From 32500–35750 the end list rises (back-out, 400 ms, delayed 300 ms) and five pins drop onto the facades, staggered 250 ms apart. Credits fade in 600 ms after the end-card start.
 
@@ -228,7 +228,7 @@ A filled row for all five cards is in [templates/venue-stop-table.md](templates/
 
 ## Hand-off
 
-Give the completed venue-stop table, the locale files, and the `VENUES` entries to [picture-and-sound](../picture-and-sound/SKILL.md) so the overlay and the score cues can share the same times. Give the fact-check rows to [qa-and-publish](../../qa-and-publish/SKILL.md).
+Give the completed venue-stop table, the locale files, and the `VENUES` entries to [rhythm-and-sound](../rhythm-and-sound/SKILL.md) (which asks how the music and sound should be done, then writes the score cues from these times) and to [picture-and-sound](../picture-and-sound/SKILL.md) for the overlay, so both share the same times. Give the fact-check rows to [qa-and-publish](../../qa-and-publish/SKILL.md).
 
 ## Checklist
 

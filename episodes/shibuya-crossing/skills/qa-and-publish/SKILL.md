@@ -31,6 +31,8 @@ The landscape `blink_map.py` from the upstream skill is also in [visual-and-rend
 - [ ] Duration is 36.0 s at 30 fps (1080 frames) for a loop edition, or 36 s plus a bumper if an edition adds one
 - [ ] Almost no frozen consecutive frames (mean difference under 0.02)
 - [ ] Loop seam (`|last − first|`) is in the same range as ordinary neighbouring frames
+- [ ] `$PROJ/out/TIMING.md` exists with every "Score decisions" answer filled (`check_timing_sheet.py` in [rhythm-and-sound](../sound-and-packaging/rhythm-and-sound/SKILL.md) passes)
+- [ ] Audio: the seam has no click or level jump, and the edition measures about −14 LUFS, ≤ −1.5 dBTP, 48 kHz (see [rhythm-and-sound checks](../sound-and-packaging/rhythm-and-sound/references/checks.md))
 - [ ] Blink heatmap is low; leftover blink is intended motion (crowd, screens)
 - [ ] The hook is a readable still (frame 0 on channel editions that use a hook card; 0.15 s on the base editions)
 - [ ] Type, cards and watermarks sit in y 285–1635 at 1080×1920

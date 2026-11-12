@@ -1,6 +1,6 @@
 # Storyboard
 
-9:16, 1080×1920, 30 fps. State the loop length, BPM, and axis. One sentence for the story. Then one row per beat.
+9:16, 1080×1920, 30 fps. State the loop length, BPM, and axis. One sentence for the story. Then one row per beat. The exact bar/beat, frame and sound for every event go in the picture-to-beat timing sheet in [rhythm-and-sound](../../rhythm-and-sound/templates/timing-sheet.md).
 
 | Time | Bar / beat | Camera | Picture | Lettering | Sound |
 |---|---|---|---|---|---|

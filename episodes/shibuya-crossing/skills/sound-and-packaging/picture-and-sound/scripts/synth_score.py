@@ -3,7 +3,17 @@
 
 The cues file is the one used on the Shibuya Crossing Short: 120 BPM, 18 bars,
 whooshes on camera moves, a drop when the picture opens, pops on card hits,
-bells when the pins land. See templates/score-cues.json.
+bells when the pins land. See templates/score-cues.json. With that file
+(clap and pickups on) the output is bit-identical to the published track.
+
+Optional cue keys (defaults reproduce the film):
+  groove_bars  [first, last] groove bar, counted from 1 (default [2, bars - 1]);
+               the chord cycle restarts on the first groove bar (the drop bar)
+  lift_bar     bar (from 1) where the pentatonic bell arpeggio starts (default 10)
+  clap         clap layer 12 ms after each snare (default false)
+  pickups      four 16th snares in the beat before every fourth bar (default false)
+  murmur_ramps [intro_end, return_start] in seconds for the louder street bed
+               (default [drop + 0.2, start of last bar - 0.5])
 
   python3 synth_score.py cues.json out.wav
 """
@@ -184,6 +194,9 @@ class Score:
         cues = self.cues
         groove = cues.get("groove_bars", [2, self.bars - 1])
         lo, hi = int(groove[0]), int(groove[1])
+        lift_bar = int(cues.get("lift_bar", 10))
+        clap = bool(cues.get("clap", False))
+        pickups = bool(cues.get("pickups", False))
         CH = [
             dict(root=46, notes=[58, 62, 65, 69]),
             dict(root=48, notes=[58, 60, 64, 67]),
@@ -193,9 +206,9 @@ class Score:
         PENTA = [65, 67, 69, 72, 74, 77, 79, 81]
         for b in range(self.bars):
             t0 = b * self.bar
-            ch = CH[(b - 1) % 4]
+            ch = CH[(b - (lo - 1)) % 4]
             full = lo - 1 <= b <= hi - 1
-            lift = b >= 9
+            lift = b >= lift_bar - 1
             self.add(self.pad(ch["notes"], self.bar + 0.25, 0.5 if full else 0.8), t0, 0.7, into="bed")
             if not full:
                 for k in range(4):
@@ -206,6 +219,9 @@ class Score:
                     self.kick_at(t0 + k * self.beat, v)
             for k in (1, 3):
                 self.add(self.snare(), t0 + k * self.beat, 0.6, -0.05)
+                if clap:
+                    n = int(0.09 * self.sr)
+                    self.add(self.bandnoise(n, 1100, 3800) * env(n, 0.001, 0.07, 5, self.sr), t0 + k * self.beat + 0.012, 0.28, 0.2)
             for s in range(16):
                 sw = 0.018 if s % 2 else 0
                 self.add(self.hat(s % 4 == 2, 0.9 if s % 4 == 2 else (0.75 if s % 2 == 0 else 0.4)), t0 + s * self.beat / 4 + sw, 0.27 if s % 4 == 2 else 0.21, 0.35 if s % 2 else -0.25)
@@ -219,6 +235,9 @@ class Score:
                 for s in range(8):
                     m = PENTA[(s * 3 + b * 2) % 8]
                     self.add(self.bell(m, 0.34, 0.5), t0 + s * self.beat / 2 + 0.25 * self.beat, 0.17, 0.6 * (-1) ** s)
+            if pickups and b % 4 == 0 and b > 1:
+                for s in range(4):
+                    self.add(self.snare(0.5 + 0.12 * s), t0 - self.beat + s * self.beat / 4, 0.3, 0.1)
 
         for t, d, v in cues.get("whooshes", []):
             self.add(self.whoosh(d, 260, 4800, v, up=False), t, 0.42, -0.6)
@@ -249,7 +268,8 @@ class Score:
 
         mur = self.bandnoise(len(self.L), 120, 900) * 0.5 + self.bandnoise(len(self.L), 900, 3200) * 0.22
         tt = np.arange(len(self.L)) / self.sr
-        lvl = 0.028 + 0.03 * (np.clip(1 - tt / 2.2, 0, 1) + np.clip((tt - 33.5) / 2.5, 0, 1))
+        intro_end, ret0 = cues.get("murmur_ramps", [cues.get("drop", 2.0) + 0.2, (self.bars - 1) * self.bar - 0.5])
+        lvl = 0.028 + 0.03 * (np.clip(1 - tt / intro_end, 0, 1) + np.clip((tt - ret0) / (self.dur - ret0), 0, 1))
         mur *= lvl * (1 + 0.25 * np.sin(2 * np.pi * tt / 7.2))
         self.L += mur + self.bed_L * self.duck
         self.R += np.roll(mur, 911) + self.bed_R * self.duck

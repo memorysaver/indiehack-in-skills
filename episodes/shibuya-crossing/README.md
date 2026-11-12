@@ -41,6 +41,7 @@ cp -R skills/visual-and-render/perspective-illusion ~/.claude/skills/perspective
 cp -R skills/visual-and-render/scene-and-render ~/.claude/skills/scene-and-render
 cp -R skills/visual-and-render/look-and-style ~/.claude/skills/look-and-style
 cp -R skills/sound-and-packaging/venue-cards ~/.claude/skills/venue-cards
+cp -R skills/sound-and-packaging/rhythm-and-sound ~/.claude/skills/rhythm-and-sound
 cp -R skills/sound-and-packaging/picture-and-sound ~/.claude/skills/picture-and-sound
 cp -R skills/qa-and-publish ~/.claude/skills/qa-and-publish
 ```
@@ -73,9 +74,9 @@ python3 scripts/overpass_extract.py --origin 35.65950,139.70050 --radius 90 --dr
 |---|---|---|
 | 1 | [open-city-model](skills/research/open-city-model/SKILL.md) | Heights, footprints and kerb lines were measured in metres and labelled as model-derived |
 | 2 | [source-and-licence](skills/research/source-and-licence/SKILL.md) | Every on-screen fact had a source; unsourced items stayed in `GAPS.md`; every image had a licence row |
-| 3 | [perspective-illusion](skills/visual-and-render/perspective-illusion/SKILL.md) | Storyboard and camera keys were written: flat, open, corner pair, then a hold |
+| 3 | [perspective-illusion](skills/visual-and-render/perspective-illusion/SKILL.md) and [rhythm-and-sound](skills/sound-and-packaging/rhythm-and-sound/SKILL.md) Step 1 | Tempo, loop length and the number of stops were asked and written into `out/TIMING.md`; storyboard and camera keys were written on that beat grid: flat, open, corner pair, then a hold |
 | 4 | [scene-and-render](skills/visual-and-render/scene-and-render/SKILL.md) and [look-and-style](skills/visual-and-render/look-and-style/SKILL.md) | Stills of every key passed the look and the quality bar; a clean picture plate (no lettering) was rendered |
-| 5 | [venue-cards](skills/sound-and-packaging/venue-cards/SKILL.md) then [picture-and-sound](skills/sound-and-packaging/picture-and-sound/SKILL.md) | Card decisions were asked (or “use defaults”); captions, cards, title, watermark and score sat on the beat grid, inside the centre 4:5 |
+| 5 | [venue-cards](skills/sound-and-packaging/venue-cards/SKILL.md), then [rhythm-and-sound](skills/sound-and-packaging/rhythm-and-sound/SKILL.md), then [picture-and-sound](skills/sound-and-packaging/picture-and-sound/SKILL.md) | Card decisions and score decisions were asked (or “use defaults”); every cue time traced to `show.js`; captions, cards, title, watermark and score sat on the beat grid, inside the centre 4:5; the audio seam was clean and the edition measured −14 LUFS |
 | 6 | [qa-and-publish](skills/qa-and-publish/SKILL.md) | Loop seam, freezes, blinks, typography, facts and credits all passed |
 
 Research steps 1 and 2 overlapped on this film (a first source pass, then a PLATEAU extract and a second fact pass).
@@ -100,7 +101,8 @@ Research steps 1 and 2 overlapped on this film (a first source pass, then a PLAT
 **Sound & packaging** — the beat-synced score, title card, info cards, watermark, safe area and editions.
 
 - [`venue-cards`](skills/sound-and-packaging/venue-cards/SKILL.md) — Ask how the cards should be done, then choose venues, write copy, and place pins, outlines and cards. Defaults reproduce this film.
-- [`picture-and-sound`](skills/sound-and-packaging/picture-and-sound/SKILL.md) — Overlays, locales and the synthesised soundtrack.
+- [`rhythm-and-sound`](skills/sound-and-packaging/rhythm-and-sound/SKILL.md) — Starts by asking how the music and sound should be done (tempo and loop length when the camera keys are written, the rest after the cards), then design the beat grid, map moves, holds and cards to beats, layer synthesised effects, keep the loop seam clean, set loudness and check sync. Defaults reproduce this film's score bit for bit.
+- [`picture-and-sound`](skills/sound-and-packaging/picture-and-sound/SKILL.md) — Overlays, locales, rendering the soundtrack with `synth_score.py`, and the mux into editions.
 
 **QA & publish** — checks on the finished file, and the credit lines the licences require.
 
@@ -119,7 +121,7 @@ This repo includes the Shibuya scene source (`scene.html`, `city.js`, `paint.js`
 - Local origin 35.65951° N, 139.70048° E; scene axis bearing 322° (from Hachiko Square toward Center-gai); x right, −z forward, metres
 - Building footprints, `measuredHeight`, and sidewalk polygons from PLATEAU Shibuya-ku FY2025 CityGML (CRS EPSG:6697; attribute survey year 2021). After filters, 344 buildings were written into `scene_data.json` (348 parsed inside 260 m, minus 4 footprints smaller than 6 m²; no further distance filter). `city.js` then draws those with scene-frame z ≤ 96 m and height ≤ 120 m (306 of the 344 in the film’s data)
 - Zebra centre-lines from OpenStreetMap crossing ways; stripe widths estimated from photographs
-- 36 s seamless loop, 120 BPM (18 bars), camera keys and card hits on a 500 ms beat grid
+- 36 s seamless loop, 120 BPM (18 bars), camera keys and card hits on a 500 ms beat grid; fully synthesised score, normalised to −14 LUFS at the mux
 - Five venue cards, held about 3.5–4 s each
 - Facades painted in code from dated 2024–2026 photographs. Official venue photos were reference-only. Food tiles were generated illustrations, not official photos
 - Picture plate rendered once; lettering and editions came from `locales/<lang>.json` overlaid afterwards

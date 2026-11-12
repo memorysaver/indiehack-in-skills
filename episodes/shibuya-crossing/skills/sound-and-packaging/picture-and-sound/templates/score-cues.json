@@ -2,6 +2,9 @@
   "bpm": 120,
   "bars": 18,
   "groove_bars": [2, 17],
+  "lift_bar": 10,
+  "clap": true,
+  "pickups": true,
   "drop": 2.0,
   "riser": [0.1, 1.9],
   "whooshes": [

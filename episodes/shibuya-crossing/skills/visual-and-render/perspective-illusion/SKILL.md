@@ -97,6 +97,8 @@ Shot vocabulary that works, and what this film used:
 
 The worked camera table is in [scene-and-render/references/camera-keys.md](../scene-and-render/references/camera-keys.md).
 
+Before you write keys, ask the user tempo and loop length with the number of stops, and lay out the beat grid: [rhythm-and-sound](../../sound-and-packaging/rhythm-and-sound/SKILL.md), Step 1.
+
 ## Step 3: The look
 
 The page renders four passes: colour, normals with depth, flat colour (no lighting), and a sun-only shadow mask. A final shader combines them.

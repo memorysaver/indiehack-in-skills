@@ -1,31 +1,44 @@
 ---
 name: picture-and-sound
-description: Use when adding the Shibuya Crossing Short's (or a film made the same way) beat-synced captions, title card, watermark, 4:5 safe area, synthesised soundtrack, and language editions as overlays on the shared picture plate. For restaurant and stop cards, use the venue-cards skill first (it starts with an interview).
+description: Use when adding the Shibuya Crossing Short's (or a film made the same way) beat-synced captions, title card, watermark, 4:5 safe area and language editions as overlays on the shared picture plate, rendering the soundtrack with synth_score.py, and muxing picture, lettering and sound into edition files. For restaurant and stop cards, use the venue-cards skill first; for designing the score (beat grid, sound layers, seam, loudness, sync), use the rhythm-and-sound skill first. Both start with an interview.
 ---
 
 # Picture and sound
 
 ## What this step does, in one paragraph
 
-The 3D plate is already finished. On top of it, a lettering layer draws beat captions, a hook (at 0.15 s on the base editions; a hook card already complete at frame 0 was used on channel editions only), and the info cards built in [venue-cards](../venue-cards/SKILL.md). A fully synthesised soundtrack shares the same 120 BPM grid — whooshes on camera moves, a drop when the picture opens, a soft pop when each card arrives. Another language or another hook is a new locale file, not a new plate.
+The 3D plate is already finished. On top of it, a lettering layer draws beat captions, a hook (at 0.15 s on the base editions; a hook card already complete at frame 0 was used on channel editions only), and the info cards built in [venue-cards](../venue-cards/SKILL.md). A fully synthesised soundtrack shares the same 120 BPM grid; it is designed in [rhythm-and-sound](../rhythm-and-sound/SKILL.md) and rendered here with `synth_score.py`. Another language or another hook is a new locale file, not a new plate.
 
 ## Quick start
 
+Each shell block ends at a STOP. Do not run past it. In a headless run, stop at the first STOP; do not assume "use defaults".
+
 ```
-cd work
-# EPISODE = the episodes/shibuya-crossing folder (absolute path)
-
-# STOP. Finish the venue-cards interview (../venue-cards/SKILL.md, Step 0)
-# and write the answers into the venue-stop table before you copy a locale
-# or run compose. In a headless run, stop; do not assume "use defaults".
-
-python3 $EPISODE/skills/sound-and-packaging/picture-and-sound/scripts/synth_score.py \
-  $EPISODE/skills/sound-and-packaging/picture-and-sound/templates/score-cues.json \
-  audio/track.wav
-
+# EPISODE = the episodes/shibuya-crossing folder (absolute path); PROJ = the project folder
+cd $PROJ/work
 # Copy the overlay script into work/ so Playwright resolves:
 cp $EPISODE/skills/sound-and-packaging/picture-and-sound/scripts/compose_overlay.mjs .
-# Locale file (filled after the interview) → transparent overlay → mux onto base.mp4
+```
+
+**STOP. Finish the venue-cards interview** ([../venue-cards/SKILL.md](../venue-cards/SKILL.md), Step 0) and write the answers into the venue-stop table before you copy a locale or run compose.
+
+**STOP. Finish the rhythm-and-sound interview** ([../rhythm-and-sound/SKILL.md](../rhythm-and-sound/SKILL.md), Step 0) after the card times are locked. Write every answer into the "Score decisions" block of `$PROJ/out/TIMING.md`, fill the timing sheet, then:
+
+```
+cd $PROJ/work
+cp $EPISODE/skills/sound-and-packaging/picture-and-sound/templates/score-cues.json score-cues.json
+# edit score-cues.json from the timing sheet; leave it as is only for "use defaults"
+```
+
+**After the interview is written into the timing sheet** — the guard refuses to synthesise until `$PROJ/out/TIMING.md` has every "Score decisions" answer filled:
+
+```
+cd $PROJ/work
+python3 $EPISODE/skills/sound-and-packaging/rhythm-and-sound/scripts/check_timing_sheet.py "$PROJ/out/TIMING.md" && \
+python3 $EPISODE/skills/sound-and-packaging/picture-and-sound/scripts/synth_score.py \
+  score-cues.json audio/track.wav
+
+# Locale file (filled after the venue-cards interview) → transparent overlay → mux onto base.mp4
 # The page contract is scene.html?uionly=1&lang=<lang>
 # (see ../../visual-and-render/scene-and-render/references/page-contract.md)
 node ./compose_overlay.mjs en
@@ -34,18 +47,13 @@ node ./compose_overlay.mjs en
 
 Copy [templates/locale.json](templates/locale.json) (English) or [templates/zh-TW.json](templates/zh-TW.json) to `work/locales/<lang>.json` and translate the values. Phone numbers and cue times stay in code; they are data, not copy. A second edition can `"extends"` a base locale and override only the hook, captions, type and watermark.
 
-## Beat grid (this film)
+## Soundtrack
 
-- 36 s loop, 120 BPM, 18 bars, 500 ms per beat
-- Bar 1: flat picture, bed only, a stylised pedestrian-signal chirp, a riser
-- 2.0 s: the drop — the picture opens
-- Cards at 7.0, 11.0, 17.5, 21.5, 27.5 s (pop + bell, rising pitch)
-- Axis turns and roof move get a whoosh
-- 32.5 s: return to the flat picture, an impact, five bells as the pins land
-- The score is folded at the loop point so the seam is quiet
-- No sampled libraries and no licensed tracks: everything is synthesised in `synth_score.py`
+How the score is designed — the interview, choosing BPM and loop length, mapping moves, holds and cards to bars and beats, the sound layers, the seam, loudness and the sync check — is in [rhythm-and-sound](../rhythm-and-sound/SKILL.md). This skill only renders and muxes it.
 
-Cue lists for a rerun are in [templates/score-cues.json](templates/score-cues.json).
+Recap of this film, for orientation: a 36 s loop at 120 BPM (18 bars, 500 ms beats), the drop at 2.0 s, card pops at 7.0, 11.0, 17.5, 21.5 and 27.5 s, the return impact at 32.5 s and five pin bells after it. Those times are in [templates/score-cues.json](templates/score-cues.json); the full picture-to-beat sheet is the worked example in [rhythm-and-sound/templates/timing-sheet.md](../rhythm-and-sound/templates/timing-sheet.md).
+
+**Running the synth.** Only after the rhythm-and-sound interview is recorded (every "Score decisions" answer in `$PROJ/out/TIMING.md`; `check_timing_sheet.py` checks it). Then `python3 scripts/synth_score.py <cues.json> <out.wav>` writes a 44.1 kHz, 16-bit stereo WAV of exactly the loop length. It needs Python 3 and numpy and takes a few seconds. With the unedited film cue file it reproduces the published track bit for bit (see rhythm-and-sound, "The two scripts"). Loudness is set at the mux below, not in the synth.
 
 ## Title, cards, watermark, safe area
 
@@ -59,7 +67,7 @@ A storyboard template, matching this film’s table, is in [templates/storyboard
 
 ## Editions
 
-The plate is rendered once with `?ui=0`. Lettering is drawn at 1080×1920 on a transparent page (`?uionly=1&lang=…`) and overlaid in RGB, then the soundtrack is added and loudness-normalised. Changing language does not re-render the city.
+The plate is rendered once with `?ui=0`. Lettering is drawn at 1080×1920 on a transparent page (`?uionly=1&lang=…`) and overlaid in RGB, then the soundtrack is added and loudness-normalised (`loudnorm=I=-14:TP=-1.5:LRA=11`, resampled to 48 kHz, AAC 256 kb/s; targets and measurements are in [rhythm-and-sound](../rhythm-and-sound/SKILL.md)). Changing language does not re-render the city.
 
 On this film, one locale was English and another was Traditional Chinese; a later edition file could change only the hook, colours and watermark. Optional end bumpers belong in an edition, not in the shared plate. This repo does not include brand marks or bumper clips.
 
@@ -69,11 +77,12 @@ After a translation, watch the cards: type shrinks to 58% before it is squeezed,
 
 - [ ] The hook is readable as a still (frame 0 for editions that use a hook card; 0.15 s for the base editions)
 - [ ] Every caption and card lands on the beat grid
+- [ ] The rhythm-and-sound interview was asked (or the user chose the defaults), every answer is in `$PROJ/out/TIMING.md`, and `audio/track.wav` was rendered from the cue file written from it
 - [ ] Type, cards and watermarks sit in the centre 4:5
 - [ ] Hours, phones and addresses still match `FACTS.md` (venue-cards fact-check)
-- [ ] The loop’s audio seam is clean
+- [ ] The loop’s audio seam is clean and the edition measures −14 LUFS (checks in [rhythm-and-sound/references/checks.md](../rhythm-and-sound/references/checks.md))
 - [ ] A second language is produced from a locale file alone
 
 ## Hand-off
 
-Cards, locale venue blocks and `VENUES` times should already have come from [venue-cards](../venue-cards/SKILL.md). Give each edition file to [qa-and-publish](../../qa-and-publish/SKILL.md).
+Cards, locale venue blocks and `VENUES` times should already have come from [venue-cards](../venue-cards/SKILL.md). `$PROJ/out/TIMING.md`, `score-cues.json` and `audio/track.wav` should already have come from [rhythm-and-sound](../rhythm-and-sound/SKILL.md). Give each edition file to [qa-and-publish](../../qa-and-publish/SKILL.md).

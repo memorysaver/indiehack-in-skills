@@ -1,6 +1,6 @@
 # Camera keys used on the Shibuya Crossing Short
 
-36 s loop, 120 BPM, keys in milliseconds. Shot fields are metres and degrees, horizontal `fov`, as in `show.js` on this film. `nr` is the near-plane distance in front of the focus. `H` is an optional vertical offset of the focus; only `deep` uses it (`H: -0.5`).
+36 s loop, 120 BPM, keys in milliseconds. For a new place, ask tempo and loop length and design the beat grid first: [rhythm-and-sound](../../../sound-and-packaging/rhythm-and-sound/SKILL.md), Step 1. Shot fields are metres and degrees, horizontal `fov`, as in `show.js` on this film. `nr` is the near-plane distance in front of the focus. `H` is an optional vertical offset of the focus; only `deep` uses it (`H: -0.5`).
 
 | Name | x | y | zf | W | fov | H | el | yaw | nr | Role |
 |---|---|---|---|---|---|---|---|---|---|---|
