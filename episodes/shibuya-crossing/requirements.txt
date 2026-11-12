@@ -1,0 +1,9 @@
+# Python deps for measurement, score, and QA scripts in this skill set.
+lxml>=4.9
+shapely>=2.0
+Pillow>=10.0
+numpy>=1.24
+# Optional: HTTP Range extraction of one entry from a large remote CityGML zip
+remotezip>=0.12
+# Optional: Overpass extract
+requests>=2.28

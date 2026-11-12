@@ -1,0 +1,101 @@
+{
+  "lang": "zh-TW",
+  "_note": "畫面上所有文字。複製成 work/locales/zh-TW.json。電話與時間軸留在 show 程式裡。這是本集的繁體中文版。",
+  "fonts": {
+    "body": "\"Noto Sans CJK TC\", \"Noto Sans CJK JP\", sans-serif",
+    "display": "\"Noto Sans CJK JP\", \"Noto Sans CJK TC\", sans-serif",
+    "caption": "\"Noto Sans CJK TC\", \"Noto Sans CJK JP\", sans-serif",
+    "num": "\"Dela Gothic One\", \"Noto Sans CJK JP\", sans-serif",
+    "native": "\"Noto Sans CJK JP\", \"Noto Sans CJK TC\", sans-serif"
+  },
+  "captionSize": [
+    76,
+    116
+  ],
+  "header": {
+    "title": "渋谷十字路口",
+    "sub": "立面裡的 5 家店"
+  },
+  "mapLabel": "位置",
+  "captions": {
+    "hook": [
+      "這是一張",
+      "平面圖？"
+    ],
+    "push": [
+      "鏡頭推進去",
+      "它有深度"
+    ],
+    "turn": [
+      "轉個角度",
+      "店就藏在立面裡"
+    ],
+    "dogenzaka": [
+      "再轉向",
+      "道玄坂"
+    ],
+    "roof": [
+      "最後",
+      "抬頭看屋頂"
+    ],
+    "end": [
+      "5 家店",
+      "都在這張圖裡"
+    ]
+  },
+  "venues": {
+    "nishi": {
+      "tag": "1910 年創業的水果店・2 樓吃聖代",
+      "name": "渋谷西村",
+      "name2": "フルーツパーラー 道玄坂店",
+      "addr": "渋谷区宇田川町 22-2　2F",
+      "hours": "10:30–21:00（日・假日 10:00 起）",
+      "note": "最後點餐 20:20・不接受訂位",
+      "short": "渋谷西村フルーツパーラー"
+    },
+    "sbux": {
+      "tag": "俯瞰十字路口的 100 個座位",
+      "name": "STARBUCKS",
+      "name2": "SHIBUYA TSUTAYA 2F店",
+      "addr": "渋谷区宇田川町 21-6　QFRONT 2F",
+      "hours": "7:00–22:30（1F 外帶 8:00 起）",
+      "note": "無固定公休・只收無現金支付",
+      "short": "STARBUCKS 渋谷TSUTAYA 2F"
+    },
+    "loc": {
+      "tag": "招牌正對十字路口的咖啡廳",
+      "name": "ロクシタンカフェ",
+      "name2": "SHIBUYA TOKYO",
+      "addr": "渋谷区道玄坂 2-3-1　渋谷駅前ビル 2–3F",
+      "hours": "10:00–23:00（最後點餐 22:00）",
+      "note": "每人低消一份・不能指定座位",
+      "short": "ロクシタンカフェ"
+    },
+    "ushi": {
+      "tag": "同一棟往上兩層・和牛燒肉",
+      "name": "USHIHACHI 極",
+      "name2": "渋谷 和牛焼肉",
+      "addr": "渋谷区道玄坂 2-3-1　渋谷駅前ビル 4F",
+      "hours": "平日 11:00–15:30／17:00–23:00",
+      "note": "六日假日 11:00–23:00・無固定公休",
+      "short": "和牛焼肉 USHIHACHI 極"
+    },
+    "mag8": {
+      "tag": "站上屋頂，整個路口在腳下",
+      "name": "MAG8",
+      "name2": "CROSSING VIEW & ROOFTOP LOUNGE",
+      "addr": "渋谷区神南 1-23-10　MAGNET by SHIBUYA109 屋上",
+      "hours": "10:00–22:00（最後入場 21:30）",
+      "note": "入場 ¥1,800 含 1 杯飲料・免預約",
+      "short": "MAG8 屋頂酒吧"
+    }
+  },
+  "end": {
+    "cta": "存起來，下次去渋谷用",
+    "credits": [
+      "建物・道路：国土交通省 PLATEAU 渋谷区 3D都市モデル（2025年度）を加工して作成",
+      "路口標線：© OpenStreetMap contributors（https://www.openstreetmap.org/copyright）",
+      "店家資訊：2026 年 11 月各店官方網站・出發前請再確認"
+    ]
+  }
+}

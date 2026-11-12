@@ -1,0 +1,29 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+*.mp4
+*.wav
+*.mov
+stills/
+chunks/
+overlays/
+# Do not commit city-model, map or photo extracts
+*.gml
+*.zip
+extract/
+# A working copy may have a research/ folder of downloads. Do not ignore
+# this repository's skills/research/ skill folders.
+/research/
+**/work/research/
+overpass*.json
+osm_names.json
+osm_scene.json
+scene_data.json
+plan_measures.json
+buildings_near.json
+tran_lod3_near.json
+*.jpg
+*.png
+!**/templates/**
+!**/fixtures/*.gml

@@ -1,0 +1,11 @@
+# Licensing
+
+Original writing and scripts in this repository are under the MIT Licence, Copyright (c) 2026 indiehack in. The full text is in the root [`LICENSE`](../../LICENSE) file.
+
+That grant does **not** relicense third-party or data files. Those keep their own terms:
+
+1. **simcraft perspective-illusion** (author: Simran Sachdeva; https://github.com/dotslashsimran/simcraft) is MIT Licence, Copyright (c) 2026 Simran Sachdeva. The full text is in `skills/visual-and-render/perspective-illusion/LICENSE`. In this repo that covers `skills/visual-and-render/perspective-illusion/SKILL.md` and `reference.md` (adapted text), `scripts/blink_map.py`, `skills/visual-and-render/scene-and-render/scripts/render_portrait.mjs` / `still.mjs` (derived from `templates/render_fast.mjs`), `skills/visual-and-render/scene-and-render/scene/scene.html` (derived from `templates/scramble_night.html`: camera rig, illustration post pass, and render hooks), `skills/qa-and-publish/scripts/qc_loop.py` (blink section), and `skills/sound-and-packaging/picture-and-sound/scripts/compose_overlay.mjs` (server / image2pipe path). Any copy or substantial portion must keep the copyright and permission notice.
+
+2. **Data licences are not bundled and are not relicensed.** Japan Project PLATEAU (PDL 1.0: credit, mark edits, do not imply government endorsement), OpenStreetMap (ODbL: credit [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright); share-alike on any published derivative database), Wikimedia Commons (per file), and official venue photos each have their own rules. Derived measurements and building IDs shipped as reference tables keep those marks. See [CREDITS.md](CREDITS.md).
+
+3. **This repo does not bundle** city-model zips, map extracts, photographs, another illustrator’s artwork, or the upstream simcraft sample cut-out PNGs. On the published film, the six advertising boards used those simcraft samples (MIT, Copyright (c) 2026 Simran Sachdeva); see [CREDITS.md](CREDITS.md). Advertising-screen cut-outs and venue-card food tiles are omitted from the repo; for a new film, make your own and drop them in at the paths in the scene skill. Brand logos and channel editions are yours to add.

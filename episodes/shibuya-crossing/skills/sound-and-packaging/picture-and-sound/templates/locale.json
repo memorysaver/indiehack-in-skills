@@ -1,0 +1,101 @@
+{
+  "lang": "en",
+  "_note": "Every word drawn over the picture. Copy this file to work/locales/<lang>.json and translate the values. Phone numbers and cue times stay in the show code. This template is the base English edition, with all five venues. Optional keys, not used on this base file: \"extends\" (another locale id to merge from), \"theme\" and \"layout\" (override defaults in the page contract), \"fontFaces\" ([{family, src, weight, style}]), \"logos\" or \"logo\" (watermark images), \"hook\" (a card already fully on screen at frame 0 — used on channel editions only; this base edition starts the hook caption at 0.15 s).",
+  "fonts": {
+    "body": "\"Inter\", \"Noto Sans CJK JP\", sans-serif",
+    "display": "\"Anton\", \"Noto Sans CJK JP\", sans-serif",
+    "caption": "\"Anton\", \"Noto Sans CJK JP\", sans-serif",
+    "num": "\"Dela Gothic One\", \"Noto Sans CJK JP\", sans-serif",
+    "native": "\"Inter\", \"Noto Sans CJK JP\", sans-serif"
+  },
+  "captionSize": [
+    84,
+    128
+  ],
+  "header": {
+    "title": "SHIBUYA CROSSING",
+    "sub": "5 spots in the walls"
+  },
+  "mapLabel": "MAP",
+  "captions": {
+    "hook": [
+      "IS THIS JUST A",
+      "FLAT DRAWING?"
+    ],
+    "push": [
+      "PUSH IN",
+      "IT HAS DEPTH"
+    ],
+    "turn": [
+      "TURN THE CAMERA",
+      "SHOPS HIDE IN THE WALLS"
+    ],
+    "dogenzaka": [
+      "NOW FACE",
+      "DOGENZAKA"
+    ],
+    "roof": [
+      "LAST ONE",
+      "LOOK UP AT THE ROOF"
+    ],
+    "end": [
+      "5 SPOTS",
+      "ALL IN THIS ONE PICTURE"
+    ]
+  },
+  "venues": {
+    "nishi": {
+      "tag": "Fruit shop since 1910 · parfaits on 2F",
+      "name": "SHIBUYA NISHIMURA",
+      "name2": "Fruits Parlour · 渋谷西村フルーツパーラー",
+      "addr": "22-2 Udagawacho, Shibuya · 2F",
+      "hours": "10:30–21:00 (Sun & hols from 10:00)",
+      "note": "Last order 20:20 · No reservations",
+      "short": "Shibuya Nishimura Fruits Parlour"
+    },
+    "sbux": {
+      "tag": "100 seats looking down on the crossing",
+      "name": "STARBUCKS",
+      "name2": "SHIBUYA TSUTAYA · QFRONT 2F",
+      "addr": "QFRONT 2F, 21-6 Udagawacho, Shibuya",
+      "hours": "7:00–22:30 (1F takeaway from 8:00)",
+      "note": "Open every day · Cashless only",
+      "short": "Starbucks SHIBUYA TSUTAYA 2F"
+    },
+    "loc": {
+      "tag": "A café whose sign faces the crossing",
+      "name": "L'OCCITANE CAFÉ",
+      "name2": "SHIBUYA TOKYO · ロクシタンカフェ",
+      "addr": "Shibuya Ekimae Bldg 2–3F, 2-3-1 Dogenzaka",
+      "hours": "10:00–23:00 (last order 22:00)",
+      "note": "One order per person · No seat requests",
+      "short": "L'Occitane Café SHIBUYA TOKYO"
+    },
+    "ushi": {
+      "tag": "Same building, two floors up",
+      "name": "USHIHACHI 極",
+      "name2": "Wagyu yakiniku · 渋谷 和牛焼肉",
+      "addr": "Shibuya Ekimae Bldg 4F, 2-3-1 Dogenzaka",
+      "hours": "Mon–Fri 11:00–15:30 / 17:00–23:00",
+      "note": "Sat, Sun & hols 11:00–23:00 · Open every day",
+      "short": "USHIHACHI 極 · wagyu yakiniku"
+    },
+    "mag8": {
+      "tag": "The whole crossing from the roof",
+      "name": "MAG8",
+      "name2": "Crossing View & Rooftop Lounge",
+      "addr": "MAGNET by SHIBUYA109 rooftop, 1-23-10 Jinnan",
+      "hours": "10:00–22:00 (last entry 21:30)",
+      "note": "¥1,800 incl. 1 drink · No booking needed",
+      "short": "MAG8 rooftop lounge"
+    }
+  },
+  "end": {
+    "cta": "Save this for your next Shibuya trip",
+    "credits": [
+      "Buildings & roads: edited from MLIT Project PLATEAU, Shibuya City 3D city model (FY2025)",
+      "Crossing markings: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+      "Venue details: official websites, November 2026. Check before you go."
+    ]
+  }
+}
