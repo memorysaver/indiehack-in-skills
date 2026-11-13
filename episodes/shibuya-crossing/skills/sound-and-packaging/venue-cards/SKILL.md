@@ -105,7 +105,7 @@ There is no hard character cap in the renderer. Type shrinks to 58% of the desig
 
 Copy rules used on this film:
 
-- Names and hours are facts, not slogans. If two official pages disagree, write the conflict in `GAPS.md` and put only the agreed part on the card (Nishimura: parlour hours only, because the 1F fruit-shop hours conflicted).
+- Names and hours are facts, not slogans. If two official pages disagree, write the conflict in `GAPS.md` and put only the agreed part on the card. (Nishimura: the card carries 2F parlour hours only. As of the 2026-11-13 re-read the official store page lists a single 1F fruit-shop hours line, 9:30–21:00, no longer a conflict; it stays off the card because the card is the parlour.)
 - Do not claim a view that only third-party listings mention. The L'Occitane crossing-view sentence was left off; the card says the sign faces the crossing, which the photo shows.
 - Record the date the official page was read (this film: 2026-11-10).
 
@@ -255,7 +255,7 @@ This is the first card on the film, using the defaults above.
 
 - **Why this angle.** Camera keys `nishi` / `nishi2` (7.0–10.0 s, `fov` 38° opening from a 3° corner view). The long lens had flattened the NW block into one elevation; as it opens, the cream-and-green parlour bay separates from the bookshop and the big screen. The sign "渋谷西村 フルーツパーラー" is readable in [File:Shibuya_Crossing,_Tokyo,_20240822_0931_5358.jpg](https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Tokyo,_20240822_0931_5358.jpg) (22 August 2024, CC BY 4.0, Jakub Hałun; reference only).
 - **Why this venue.** Independent shop, on this corner since 1935, identifiable in the photo, official address and parlour hours available. It is a restaurant card, not a landmark card.
-- **Facts** (copied 2026-11-10 from the official parlour pages; phone 03-3476-2002). Address: 22-2 Udagawacho, Shibuya, 2F. Hours on the card: 10:30–21:00 (Sun & hols from 10:00), last order 20:20, no reservations. The 1F fruit-shop hours conflicted between two official pages, so they stayed in `GAPS.md` and off the card.
+- **Facts** (copied 2026-11-10 from the official parlour pages; phone 03-3476-2002). Address: 22-2 Udagawacho, Shibuya, 2F. Hours on the card: 10:30–21:00 (Sun & hols from 10:00), last order 20:20, no reservations. 1F fruit-shop hours now agree at 9:30–21:00 (re-read 2026-11-13); they stay off the card because the card is the 2F parlour.
 - **English copy** (from the locale template): tag `Fruit shop since 1910 · parfaits on 2F`; name `SHIBUYA NISHIMURA`; name2 `Fruits Parlour · 渋谷西村フルーツパーラー`; addr `22-2 Udagawacho, Shibuya · 2F`; hours `10:30–21:00 (Sun & hols from 10:00)`; note `Last order 20:20 · No reservations`; short `Shibuya Nishimura Fruits Parlour`.
 - **Geometry.** Outline = `rectOn` on the south face of `nwblock`, metres 5.2–15.4, full building height, 0.3 m out. Mini-map highlights tag `nwblock`. Illustration path `gen/food_parfait.png` (generated; not shipped). Pin at the top of the outline (not `left`). Card 7000–10750 ms.
 
