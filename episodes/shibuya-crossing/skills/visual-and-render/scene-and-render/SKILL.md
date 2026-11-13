@@ -12,32 +12,59 @@ Measured footprints, heights and kerb polygons become a Three.js city in metres.
 ## Quick start
 
 ```
-# EPISODE = this episodes/shibuya-crossing folder (absolute path)
-# From measured research files (see open-city-model)
-# tags.json is required when you pass --tags (FileNotFoundError otherwise):
-cp $EPISODE/skills/research/open-city-model/references/tags.example.json tags.json
-python3 $EPISODE/skills/research/open-city-model/scripts/prep_scene.py \
-  buildings_near.json tran_lod3_near.json \
-  --origin 35.65951,139.70048 --bearing 322 --tags tags.json \
-  -o work/scene_data.json --plan work/stills/plan_scene.png
-
-cd work
+# EPISODE = this episodes/shibuya-crossing folder, PROJ = your project (absolute paths)
+# Every command here runs from $PROJ/work; measured files are read from
+# ../research/ (open-city-model writes them there).
+mkdir -p $PROJ/work/stills && cd $PROJ/work
+printf '{"type":"module"}' > package.json && npm i three@0.170.0 playwright@1.60.0
+npx playwright install chromium   # the browser build this playwright version expects
 # Copy Node scripts and the scene page into work/ so Playwright resolves
 # (do not run them from the repo path while node_modules lives here):
 cp $EPISODE/skills/visual-and-render/scene-and-render/scripts/*.{mjs,sh} .
 cp $EPISODE/skills/visual-and-render/scene-and-render/scene/{scene.html,city.js,paint.js,crowd.js,show.js} .
-# Picture-only stills and the plate use --ui=0; they do not need a locale file.
-# Fill locales/ only after the venue-cards interview (see that skill, Step 0).
-# Optional images, not shipped: your own work/cutouts/*.png (ad boards) and
-# work/gen/food_{parfait,coffee,cafe,yakiniku,rooftop}.png (venue cards).
-# This film's six ad boards used simcraft's sample cut-outs (MIT, © 2026
-# Simran Sachdeva); those PNGs are not in this repo. Do not use official photos.
-# The page still runs if those folders are empty.
+
+# scene_data.json from the measured research files. This needs only the two
+# PLATEAU JSON files and tags.json — not overpass.json — so stills do not wait
+# on Overpass (OSM is still required before publishing; see open-city-model).
+# tags.json is required when you pass --tags (FileNotFoundError otherwise):
+cp $EPISODE/skills/research/open-city-model/references/tags.example.json tags.json
+python3 $EPISODE/skills/research/open-city-model/scripts/prep_scene.py \
+  ../research/buildings_near.json ../research/tran_lod3_near.json \
+  --origin 35.65951,139.70048 --bearing 322 --tags tags.json \
+  -o scene_data.json --plan stills/plan_scene.png
+
+# Picture-only stills and the plate use --ui=0. The page then loads no locale
+# file, so they run before the venue-cards interview; fill locales/ only after
+# it (see that skill, Step 0). Without --ui=0, still.mjs stops at once if
+# locales/<lang>.json is missing.
+
+# Ad-board cut-outs (optional, not shipped). This film's six boards used
+# simcraft's sample cut-outs (MIT, Copyright (c) 2026 Simran Sachdeva).
+# Clone simcraft once, or point SIMCRAFT at a clone you already have:
+SIMCRAFT=${SIMCRAFT:-${PROJ:-..}/vendor/simcraft}   # we are in work/, so .. is the project
+[ -d "$SIMCRAFT/.git" ] || git clone --depth 1 https://github.com/dotslashsimran/simcraft "$SIMCRAFT"
+mkdir -p cutouts
+for id in cat onigiri sneaker can nigiri mecha; do
+  cp "$SIMCRAFT/skills/video/perspective-illusion/templates/cutouts/$id.png" "cutouts/$id.png"
+done
+cp "$SIMCRAFT/LICENSE" cutouts/LICENSE-simcraft.txt   # keep the MIT notice with the copies
+ls cutouts   # expect cat can mecha nigiri onigiri sneaker .png + LICENSE-simcraft.txt
+# Or make your own replacements at the same paths (RGBA PNG; upstream sizes:
+# cat 900×900; onigiri, sneaker, nigiri 900×502; can, mecha 672×900).
+# Never use official brand or venue photos. Missing files are skipped and
+# the boards still draw their typography.
+# Venue-card tiles (gen/food_*.png here in $PROJ/work) are made in venue-cards, after its interview.
+
+# Fonts: run the check in look-and-style ("Install and check the fonts") first;
+# --ui=0 stills still render with missing fonts, but facade lettering falls back.
 
 node ./still.mjs scene.html keys --ui=0 \
   --t=0,2000,4500,7000,11000,15500,17500,21500,26000,27500,32500
 node ./render_portrait.mjs scene.html preview.mp4 --preview --ui=0
 
+# A trial segment first, if you like: START/END are film seconds; the chunks
+# (c_17..c_20 here) are named by film second and reused by the full plate.
+#   START=17 END=21 bash ./render_chunks.sh 0 1
 # Full plate, two workers, 36 one-second chunks; a rerun skips chunks that exist
 bash ./render_chunks.sh 0 2 &  bash ./render_chunks.sh 1 2 &
 wait
@@ -50,6 +77,8 @@ The scripts in `scripts/` are the portrait renderer used on this film, derived f
 ## Step 1: Load the measured city
 
 `prep_scene.py` rotates east/north into a scene frame where **−z looks along the axis bearing** (322° on this film) and x is to the right. Buildings become extruded footprints at `measuredHeight`. Sidewalks become kerb-height meshes. Islands are low planters. The road surface is one large painted plane — zebra bars, stop lines and lane marks go on that plane, not on stacked meshes.
+
+`scene.html` loads only `scene_data.json`. If Overpass is temporarily down, build that file from the PLATEAU JSON and `tags.example.json` and take stills; fetch OSM before you publish ([open-city-model](../../research/open-city-model/SKILL.md), "If Overpass is down").
 
 This film’s crossing centre-lines came from OpenStreetMap footway=crossing ways, projected into the same frame with `osm_to_scene.py` (ODbL). Five walking segments and their stripe widths were then **hand-set** from those ways and from photographs, and labelled as estimates — see [crossing-estimates.md](references/crossing-estimates.md). Signal poles and other furniture were not in the PLATEAU extract; ten masts were placed by hand from OSM nodes and photos.
 

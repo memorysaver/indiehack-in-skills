@@ -27,3 +27,5 @@ tran_lod3_near.json
 *.png
 !**/templates/**
 !**/fixtures/*.gml
+# Local agent settings (for example .claude/settings.local.json); never commit
+.claude/

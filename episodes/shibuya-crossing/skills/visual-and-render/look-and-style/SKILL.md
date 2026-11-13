@@ -64,7 +64,45 @@ Two layers, two jobs:
 - **In the city:** type is part of the drawing. Real names in plain type, made-up ads, no logos. Facade fonts are Noto Sans CJK JP (and TC as a fallback) and Dela Gothic One, typically weight 900, sized in metres. On this film the six advertising boards used simcraft's sample cut-outs (MIT, Copyright (c) 2026 Simran Sachdeva), composed in code; those PNGs are not in this repo. For a new film, make your own.
 - **On the overlay:** Inter for body, Anton for display and captions, Dela Gothic One for numbers and badges, Noto Sans CJK JP under all of them. Sizes and the default theme are in [palette-and-type.md](references/palette-and-type.md). A locale file can override theme, layout and font faces; another language is a new JSON file, not a new look.
 
-All four families are under the SIL Open Font Licence. They are not shipped in this repo; install them on the machine that draws the overlay.
+The five families — Inter, Anton, Dela Gothic One, Noto Sans CJK JP and Noto Sans CJK TC — are all under the SIL Open Font Licence. They are not shipped in this repo; install them on the machine that renders (stills, plate and overlay).
+
+### Install and check the fonts
+
+Check first; it lists what is missing and exits non-zero if anything is:
+
+```
+python3 $EPISODE/skills/visual-and-render/look-and-style/scripts/check_fonts.py
+# expected when ready: five "ok" lines and "All 5 families found." (exit 0)
+```
+
+Install only what it reports as missing, from the official OFL sources: the [Google Fonts repository](https://github.com/google/fonts) for Inter, Anton and Dela Gothic One, and the [Noto CJK release](https://github.com/notofonts/noto-cjk/releases) (Sans 2.004) for Noto Sans CJK JP and TC. The CJK zips are about 95 MB each. Note that “Noto Sans JP” from Google Fonts is a different family name; the film’s font stacks ask for **Noto Sans CJK JP / TC**.
+
+```
+# User font folder: macOS (Darwin) ~/Library/Fonts, Linux ~/.local/share/fonts
+case "$(uname -s)" in
+  Darwin) FONT_DIR="$HOME/Library/Fonts" ;;
+  Linux)  FONT_DIR="$HOME/.local/share/fonts" ;;
+  *)      echo "macOS or Linux only; install the five families by hand" >&2; false ;;
+esac &&
+mkdir -p "$FONT_DIR" && cd "$(mktemp -d)"
+GF=https://github.com/google/fonts/raw/main/ofl
+curl -fL -o "$FONT_DIR/Inter[opsz,wght].ttf"        "$GF/inter/Inter%5Bopsz,wght%5D.ttf"
+curl -fL -o "$FONT_DIR/Inter-Italic[opsz,wght].ttf" "$GF/inter/Inter-Italic%5Bopsz,wght%5D.ttf"
+curl -fL -o "$FONT_DIR/Anton-Regular.ttf"           "$GF/anton/Anton-Regular.ttf"
+curl -fL -o "$FONT_DIR/DelaGothicOne-Regular.ttf"   "$GF/delagothicone/DelaGothicOne-Regular.ttf"
+NOTO=https://github.com/notofonts/noto-cjk/releases/download/Sans2.004
+curl -fLO "$NOTO/06_NotoSansCJKjp.zip" && unzip -o -j 06_NotoSansCJKjp.zip '*.otf' -d "$FONT_DIR"
+curl -fLO "$NOTO/09_NotoSansCJKtc.zip" && unzip -o -j 09_NotoSansCJKtc.zip '*.otf' -d "$FONT_DIR"
+fc-cache -f "$FONT_DIR" 2>/dev/null || true   # Linux (and macOS with Homebrew fontconfig)
+python3 $EPISODE/skills/visual-and-render/look-and-style/scripts/check_fonts.py
+```
+
+Alternatives that install the same families:
+
+- **macOS, Homebrew:** `brew install --cask font-anton font-dela-gothic-one font-noto-sans-cjk-jp font-noto-sans-cjk-tc`, plus Inter from the Google Fonts lines above (the `font-inter` cask may register under a different family name — the check will tell you).
+- **Debian / Ubuntu:** `sudo apt install fonts-noto-cjk` provides Noto Sans CJK JP and TC; then fetch Inter, Anton and Dela Gothic One as above and run `fc-cache -f`.
+
+Restart any running Chromium after installing. On macOS without Homebrew fontconfig, the check falls back to `system_profiler` (slow, but no install needed). Picture-only `--ui=0` stills still render with a missing font, but facade lettering and the overlay fall back to another face — do not render the plate or an edition until the check passes.
 
 ## Motion feel
 

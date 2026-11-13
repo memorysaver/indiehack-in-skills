@@ -22,7 +22,7 @@ Read from `location.search` on `scene.html`:
 
 | Param | Default | Meaning |
 |---|---|---|
-| `ui` | (on) | `ui=0` draws the picture only — the shared plate, no lettering. |
+| `ui` | (on) | `ui=0` draws the picture only — the shared plate, no lettering. The page then does not call `makeUI` or fetch a locale, so `ui=0` works with no `locales/` folder (before the venue-cards interview). |
 | `uionly` | off | `uionly=1` draws only the lettering on a transparent page, for one language. Used by `compose_overlay.mjs`. |
 | `scale` | `1` | Multiplier for the WebGL back-buffer. Preview can use `0.5`; the lettering pass on this film used `0.25` while screenshotting a 1080×1920 UI canvas. |
 | `sm` | `4096` | Shadow-map size. Preview can lower this. |
@@ -100,7 +100,7 @@ export const CAPTIONS = [
 export function makeUI({ canvas, cam, THREE, world, LOOP, lang }): { draw, ready }
 ```
 
-`makeUI` loads `./locales/${lang}.json` (and follows `extends`), loads `fontFaces` and `logos`, and exposes `ready` (a promise) plus `draw(ms)`.
+`makeUI` loads `./locales/${lang}.json` (and follows `extends`), loads `fontFaces` and `logos`, and exposes `ready` (a promise) plus `draw(ms)`. `scene.html` waits for `ready` before it sets `READY`, so every mode except `ui=0` needs that locale file; with `ui=0` (and no `uionly`) the page uses a no-op UI instead and never loads one.
 
 Phone numbers and cue times live in `show.js`, not in the locale file.
 

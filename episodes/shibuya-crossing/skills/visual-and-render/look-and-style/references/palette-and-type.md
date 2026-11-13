@@ -112,7 +112,7 @@ Overlay lettering (locale `fonts`, this film):
 | display, caption | `"Anton", "Noto Sans CJK JP", sans-serif` |
 | num | `"Dela Gothic One", "Noto Sans CJK JP", sans-serif` |
 
-All four families are under the SIL Open Font Licence, as listed in the episode README. They are not bundled in this repo; install them on the machine that renders the overlay.
+All five families (Inter, Anton, Dela Gothic One, Noto Sans CJK JP, Noto Sans CJK TC) are under the SIL Open Font Licence, as listed in the episode README. They are not bundled in this repo; install them on the machine that renders. Install steps and the check command (`scripts/check_fonts.py`) are in [look-and-style, “Install and check the fonts”](../SKILL.md#install-and-check-the-fonts).
 
 | Element | Size (px) | Weight | Notes |
 |---|---|---|---|

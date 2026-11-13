@@ -1,6 +1,6 @@
 {
   "lang": "zh-TW",
-  "_note": "畫面上所有文字。複製成 work/locales/zh-TW.json。電話與時間軸留在 show 程式裡。這是本集的繁體中文版。",
+  "_note": "畫面上所有文字。複製成 work/locales/zh-TW.json。電話與時間軸留在 show 程式裡。這是本集的繁體中文版。end.credits 是新重製版片尾的範本：保留 PLATEAU 與「© OpenStreetMap contributors／ODbL」兩行（已上架的版本片尾漏了 OSM 這行）。",
   "fonts": {
     "body": "\"Noto Sans CJK TC\", \"Noto Sans CJK JP\", sans-serif",
     "display": "\"Noto Sans CJK JP\", \"Noto Sans CJK TC\", sans-serif",
@@ -13,7 +13,7 @@
     116
   ],
   "header": {
-    "title": "渋谷十字路口",
+    "title": "澀谷十字路口",
     "sub": "立面裡的 5 家店"
   },
   "mapLabel": "位置",
@@ -91,10 +91,10 @@
     }
   },
   "end": {
-    "cta": "存起來，下次去渋谷用",
+    "cta": "存起來，下次去澀谷用",
     "credits": [
       "建物・道路：国土交通省 PLATEAU 渋谷区 3D都市モデル（2025年度）を加工して作成",
-      "路口標線：© OpenStreetMap contributors（https://www.openstreetmap.org/copyright）",
+      "路口標線：© OpenStreetMap contributors，ODbL（https://www.openstreetmap.org/copyright）",
       "店家資訊：2026 年 11 月各店官方網站・出發前請再確認"
     ]
   }

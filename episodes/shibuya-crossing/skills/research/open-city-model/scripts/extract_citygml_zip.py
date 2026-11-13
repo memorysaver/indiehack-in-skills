@@ -13,12 +13,17 @@ Examples:
       --glob 'udx/bldg/533935[89][56]_bldg_6697_op.gml' \
       --glob 'udx/tran/533935[89][56]_tran_6697_op.gml' \
       --glob 'codelists/*' --dest extract/
+
+A rerun resumes: entries already on disk at the right size are skipped. Each
+remote entry is retried (--retries, default 4) with a fresh connection if the
+server drops it, which large CDN zips sometimes do.
 """
 from __future__ import annotations
 
 import argparse
 import fnmatch
 import sys
+import time
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -41,6 +46,7 @@ def main(argv=None) -> int:
     p.add_argument("--glob", action="append", default=[], help="extract entries matching this pattern (repeatable)")
     p.add_argument("--dest", type=Path, default=Path("extract"))
     p.add_argument("--namelist", type=Path, default=None, help="optional file to write the full entry list")
+    p.add_argument("--retries", type=int, default=4, help="attempts per entry before giving up (default 4)")
     args = p.parse_args(argv)
     z = _open(args.src)
     names = z.infolist()
@@ -53,7 +59,7 @@ def main(argv=None) -> int:
             return 0
     dest_root = args.dest.resolve()
     dest_root.mkdir(parents=True, exist_ok=True)
-    n = 0
+    n = skipped = 0
     for i in names:
         if not any(fnmatch.fnmatch(i.filename, g) for g in args.glob):
             continue
@@ -66,15 +72,30 @@ def main(argv=None) -> int:
         if i.is_dir() or i.filename.endswith("/"):
             dest.mkdir(parents=True, exist_ok=True)
             continue
-        with z.open(i) as src, open(dest, "wb") as out:
-            while True:
-                chunk = src.read(1024 * 1024)
-                if not chunk:
-                    break
-                out.write(chunk)
+        if dest.is_file() and dest.stat().st_size == i.file_size:
+            skipped += 1
+            continue
+        part = dest.with_name(dest.name + ".part")
+        for attempt in range(1, max(1, args.retries) + 1):
+            try:
+                with z.open(z.getinfo(i.filename)) as src, open(part, "wb") as out:
+                    while True:
+                        chunk = src.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                break
+            except Exception as e:  # remote: dropped connection, timeout, short read
+                if attempt >= max(1, args.retries):
+                    raise SystemExit(f"failed on {i.filename} after {attempt} attempts: {e}\nRun the same command again to resume.")
+                wait = 2 ** attempt
+                print(f"  retry {attempt} for {i.filename} in {wait} s ({type(e).__name__})", file=sys.stderr)
+                time.sleep(wait)
+                z = _open(args.src)  # fresh connection
+        part.replace(dest)
         n += 1
         print("extracted", i.filename, i.file_size)
-    print(f"{n} files -> {args.dest}")
+    print(f"{n} files -> {args.dest}" + (f" ({skipped} already there, skipped)" if skipped else ""))
     return 0
 
 

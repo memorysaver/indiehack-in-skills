@@ -19,7 +19,7 @@ If the user says **"use defaults"** (or "same as Shibuya", or "just do what the 
 
 If they already answered some of the questions in the conversation, confirm those answers and only ask what is still open. Do not invent a style they did not pick.
 
-**In a non-interactive or headless run, stop.** Never assume "use defaults" just to keep going.
+**In a non-interactive or headless run, stop.** Never assume "use defaults" just to keep going. The one exception: the user has already said to reproduce this film with its defaults, the supplied base edition (「用預設」 at this STOP, or once for the whole run) — then apply the defaults below and record them as the user's choice. `VENUES` in `show.js` already holds this film's five cards.
 
 1. **What kinds of spots should the cards feature?** Restaurants, landmarks, viewpoints, local legends, or a mix?
    *Default (this film): restaurants and one rooftop viewpoint — places whose frontage, sign or window is identifiable in a dated photograph from that camera stop.*
@@ -37,7 +37,7 @@ If they already answered some of the questions in the conversation, confirm thos
    *Default: cream panel `#f6efe2` with ink `#161a2e` offset "print" shadow, 34 px corners, no left accent edge; 872×452 px at x 44, y 1040, inside the centre 4:5 band (y 285–1635). Facade outline `#ffc531`, badge and accent `#e8432a`. Full theme in [palette-and-type.md](../../visual-and-render/look-and-style/references/palette-and-type.md).*
 
 6. **Illustration source?** None, the user's own artwork, or generated.
-   *Default: generated illustration tiles, using [templates/tile-prompts.md](templates/tile-prompts.md), not official food photos. Check the image generator's terms before publishing, and keep the prompts. This repo does not ship the tiles; drop files at the paths in `VENUES[].img` (this film: `gen/food_parfait.png`, `gen/food_coffee.png`, `gen/food_cafe.png`, `gen/food_yakiniku.png`, `gen/food_rooftop.png`).*
+   *Default: generated illustration tiles, using [templates/tile-prompts.md](templates/tile-prompts.md), not official food photos. Check the image generator's terms before publishing, and keep the prompts. This repo does not ship the tiles; make them with the steps in [Make the illustration tiles](#make-the-illustration-tiles) at the paths in `VENUES[].img` (this film: `gen/food_parfait.png`, `gen/food_coffee.png`, `gen/food_cafe.png`, `gen/food_yakiniku.png`, `gen/food_rooftop.png`).*
 
 7. **Numbered pin and yellow facade outline on or off?**
    *Default: on. The outline tracks the venue's floor band in screen space; the pin is numbered and pulses once per 500 ms beat. Turning them off needs a small code change; see below.*
@@ -198,6 +198,41 @@ The map uses the same `scene_data.json` footprints as the 3D city. Do not replac
 - The renderer crops 40 px from each edge of the source (`drawImage(..., 40, 40, width-80, height-80, ...)`), so paint past the edges.
 - This film used generated tiles, not official food photos. The prompts are in [templates/tile-prompts.md](templates/tile-prompts.md). Check the generator's terms; keep a copy of whatever you run. Neighbour shops did not get tiles.
 - If the interview answer is "none", leave `VENUES[].img` empty; the tile still draws the cream square. If the answer is "your own", use the user's artwork at the same paths. Do not fall back to official photos.
+
+### Make the illustration tiles
+
+Do this only after Step 0, and only if the answer to Q6 was "generated" or "use defaults". The page, stills and plate all run without the tiles (the card shows a plain cream square), so a missing tile never blocks the render.
+
+Work in `$PROJ/work` (where `show.js` reads `gen/…`); every path below is relative to it:
+
+```
+cd "$PROJ/work"
+mkdir -p gen
+```
+
+1. **Which files.** Five 1024×1024 PNGs, one per card, at these exact paths (they match `VENUES[].img` in `show.js`; absolute destination `$PROJ/work/gen/…`):
+
+   | Card | Output path (in `$PROJ/work`) | Prompt in [tile-prompts.md](templates/tile-prompts.md) |
+   |---|---|---|
+   | 1 nishi | `gen/food_parfait.png` | 1 |
+   | 2 sbux | `gen/food_coffee.png` | 4 |
+   | 3 loc | `gen/food_cafe.png` | 2 |
+   | 4 ushi | `gen/food_yakiniku.png` | 3 |
+   | 5 mag8 | `gen/food_rooftop.png` | 5 |
+
+2. **Run the prompts** with whatever image tool you have: image generation inside your Claude Code setup if it offers one, or any other image generator. For each tile send the **shared style** paragraph followed by that tile's prompt, ask for a square 1024×1024 image, and save the result as PNG at the path above. If the tool cannot make 1024×1024, make a larger square and scale it down. Keep subjects away from the edges: the renderer crops 40 px from each side.
+3. **Never** use, trace or paste official venue or food photographs, and do not put logos or brand marks in a tile.
+4. **Keep the record.** Write `gen/PROMPTS.md` with the tool you used, the date, the exact prompts you ran (including any changes), and a link to that generator's terms of use. Check those terms allow publishing before you put the film out.
+5. **Check the files**, still in `$PROJ/work` (Pillow is in `requirements.txt`):
+
+   ```
+   python3 -c "import sys; from PIL import Image; bad=[p for p in sys.argv[1:] if Image.open(p).size!=(1024,1024)]; print('bad sizes:', bad or 'none'); sys.exit(1 if bad else 0)" \
+     gen/food_parfait.png gen/food_coffee.png gen/food_cafe.png gen/food_yakiniku.png gen/food_rooftop.png
+   # needs locales/en.json in place (after the interview); then look at each tile
+   node ./still.mjs scene.html cards --lang=en --t=8000,12000,18500,22500,28500
+   ```
+
+   A missing or misnamed tile is not an error; the card just shows a blank cream square, so look at the stills.
 
 ## Fact-check fields
 

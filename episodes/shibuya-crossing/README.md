@@ -1,14 +1,24 @@
-# Shibuya Crossing Short
+# 澀谷十字路口 Short
+
+這是 [indiehack in](https://www.youtube.com/@indiehackin) 這集短片實際用過的技能組。把這個 repo 交給你自己的 Claude Code，從 [`skills/open-data-place-short/SKILL.md`](skills/open-data-place-short/SKILL.md) 總流程開始，就可以試著用官方開放資料重做這座路口。
+
+Claude Code 會直接開始研究和量測，只在三個地方停下來問你（節拍與長度、資訊卡、配樂）；想照這集的設定做，回答「用預設」就好。預設會重做這集的場景、運鏡、資訊卡與配樂（基本版，片尾字卡另加 OpenStreetMap 標示）；頻道版的片頭文案、標誌與片尾動畫不包含在內，資訊卡插畫和廣告看板圖片需另行準備。流程可以照跑，也歡迎自己改配色、換風格。
+
+更新和製作筆記在 [indiehack.in](https://indiehack.in)。更多有趣的原理解說，歡迎[訂閱 YouTube 的 indiehack in](https://www.youtube.com/@indiehackin?sub_confirmation=1)。
+
+---
+
+## Shibuya Crossing Short
 
 > Inspired by [simcraft](https://github.com/dotslashsimran/simcraft) by Simran Sachdeva — the perspective-illusion camera and look this Short is built on come from its `skills/video/perspective-illusion` skill (MIT).
 
-How we made this film.
-
-This folder is one episode in [`indiehack-in-skills`](https://github.com/memorysaver/indiehack-in-skills). It holds only the skills, templates and scripts used to research, model, render and package this short. Updates and build notes live at [indiehack.in](https://indiehack.in).
+How we made this film: the skills, templates and scripts used to research, model, render and package this short. Updates and build notes live at [indiehack.in](https://indiehack.in).
 
 The film is a 9:16, 1080×1920, 30 fps, 36-second looping illustrated short of Shibuya Scramble Crossing. The scene was built at true scale from Japan Project PLATEAU building and road data, OpenStreetMap crossing lines, and dated photographs. A telephoto-flat drawing opens into 3D; each camera stop reveals a real facade or rooftop, with an info card for venues that are visible in those photos. Lettering and language editions sit on a separate overlay. The score is fully synthesised on the beat grid.
 
-Start at [`skills/open-data-place-short/SKILL.md`](skills/open-data-place-short/SKILL.md) (the pipeline). Read [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md) before you copy or publish anything.
+Start at [`skills/open-data-place-short/SKILL.md`](skills/open-data-place-short/SKILL.md) (the pipeline). You do not have to install or flatten anything first: open the repo in Claude Code and ask it to start from that file. Read [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md) before you copy or publish anything.
+
+**For agents:** the skills here are nested (`skills/research/…`, `skills/visual-and-render/…`, `skills/sound-and-packaging/…`) and are **not auto-loaded** by any skill loader. Either work inside this clone and open each skill by the path the master flow links to, or copy the leaf folders as in [Install the skills](#install-the-skills). Begin research (steps 1–2) immediately; stop only at the master flow’s three documented interviews.
 
 ## Prerequisites
 
@@ -16,21 +26,27 @@ Start at [`skills/open-data-place-short/SKILL.md`](skills/open-data-place-short/
 - Node 18+, and `npm i three@0.170.0 playwright@1.60.0` in the episode work directory
 - ffmpeg on your `PATH`, or set `FFMPEG`
 - Chromium via Playwright (`npx playwright install chromium`). Set `CHROME` if you need a specific binary
-- Fonts used on this film, all under the SIL Open Font Licence: Inter, Anton, Dela Gothic One, Noto Sans CJK JP, and Noto Sans CJK TC, installed on the machine
-- The PLATEAU Shibuya-ku dataset (not included here) if you are reproducing this scene
-- For the illusion engine templates, clone the upstream skill (MIT):
+- Fonts used on this film, all under the SIL Open Font Licence: Inter, Anton, Dela Gothic One, Noto Sans CJK JP, and Noto Sans CJK TC, installed on the machine that renders. They are not in this repo. Check with `python3 skills/visual-and-render/look-and-style/scripts/check_fonts.py` (lists what is missing, exits non-zero if anything is); download and install steps for macOS and Linux, from Google Fonts and the official Noto CJK release, are in [look-and-style → Install and check the fonts](skills/visual-and-render/look-and-style/SKILL.md#install-and-check-the-fonts)
+- The PLATEAU Shibuya-ku dataset (not included here) if you are reproducing this scene. Step 1 fetches only the meshes it needs; set `PLATEAU_ZIP_URL` from the CKAN resource first ([open-city-model](skills/research/open-city-model/SKILL.md))
+- Network access to a public Overpass (OpenStreetMap) server for names and crossings. The script tries several mirrors with retries; if all are busy, the first stills can still be made without it, but OSM is required before you publish ([open-city-model → If Overpass is down](skills/research/open-city-model/SKILL.md#if-overpass-is-down))
+- For the illusion engine templates and this film’s six ad-board cut-outs, the upstream simcraft skill (MIT):
 
 ```
-git clone https://github.com/dotslashsimran/simcraft
+git clone --depth 1 https://github.com/dotslashsimran/simcraft
 # templates live at simcraft/skills/video/perspective-illusion/templates/
+# cut-outs used on this film: .../templates/cutouts/{cat,onigiri,sneaker,can,nigiri,mecha}.png
 ```
 
-See [CREDITS.md](CREDITS.md) for licence terms. On this film the six ad boards used simcraft’s sample cut-outs (MIT, Copyright (c) 2026 Simran Sachdeva); those PNGs are not in this repo. For a new film, make your own.
+See [CREDITS.md](CREDITS.md) for licence terms. On this film the six ad boards used simcraft’s sample cut-outs (MIT, Copyright (c) 2026 Simran Sachdeva); those PNGs are not in this repo. The [scene-and-render Quick start](skills/visual-and-render/scene-and-render/SKILL.md#quick-start) copies them into `work/cutouts/` with the MIT notice. For a new film, make your own at the same paths.
+
+Optional images that are also not shipped: the five venue-card illustration tiles (`$PROJ/work/gen/food_*.png`, 1024×1024). Generate them with any image tool after the cards interview — [venue-cards → Make the illustration tiles](skills/sound-and-packaging/venue-cards/SKILL.md#make-the-illustration-tiles). The page runs without them.
 
 
 ## Install the skills
 
-Agent skill loaders look for `skills/<name>/SKILL.md`. The category folders in this episode (`skills/research/open-city-model/` and so on) will not be discovered on their own. Copy each **leaf** folder, keeping the folder name:
+You can skip this section and work inside the clone: tell Claude Code to start from `skills/open-data-place-short/SKILL.md` and it will open the other skills by their paths. Nothing is auto-loaded that way, so the agent has to follow the links in the master flow.
+
+Agent skill loaders look for `<skills folder>/<name>/SKILL.md`. The category folders in this episode (`skills/research/open-city-model/` and so on) will not be discovered on their own. To make them loadable as skills, copy each **leaf** folder, keeping the folder name:
 
 ```
 # examples
@@ -65,7 +81,15 @@ python3 scripts/parse_citygml_roads.py scripts/fixtures/roads.gml \
 # expected: 2 road polygons
 
 python3 scripts/overpass_extract.py --origin 35.65950,139.70050 --radius 90 --dry-run
-# expected: prints the Overpass query, does not hit the network
+# expected: prints the Overpass query (and the mirror order on stderr), does not hit the network
+```
+
+Fonts, from this episode folder:
+
+```
+python3 skills/visual-and-render/look-and-style/scripts/check_fonts.py
+# expected: five "ok" lines, "All 5 families found.", exit 0
+# a MISSING line and exit 1 means: see look-and-style → Install and check the fonts
 ```
 
 ## How we ran it
@@ -100,7 +124,7 @@ Research steps 1 and 2 overlapped on this film (a first source pass, then a PLAT
 
 **Sound & packaging** — the beat-synced score, title card, info cards, watermark, safe area and editions.
 
-- [`venue-cards`](skills/sound-and-packaging/venue-cards/SKILL.md) — Ask how the cards should be done, then choose venues, write copy, and place pins, outlines and cards. Defaults reproduce this film.
+- [`venue-cards`](skills/sound-and-packaging/venue-cards/SKILL.md) — Ask how the cards should be done, then choose venues, write copy, and place pins, outlines and cards. Defaults reproduce this film's cards (base edition).
 - [`rhythm-and-sound`](skills/sound-and-packaging/rhythm-and-sound/SKILL.md) — Starts by asking how the music and sound should be done (tempo and loop length when the camera keys are written, the rest after the cards), then design the beat grid, map moves, holds and cards to beats, layer synthesised effects, keep the loop seam clean, set loudness and check sync. Defaults reproduce this film's score bit for bit.
 - [`picture-and-sound`](skills/sound-and-packaging/picture-and-sound/SKILL.md) — Overlays, locales, rendering the soundtrack with `synth_score.py`, and the mux into editions.
 

@@ -1,6 +1,6 @@
 {
   "lang": "en",
-  "_note": "Every word drawn over the picture. Copy this file to work/locales/<lang>.json and translate the values. Phone numbers and cue times stay in the show code. This template is the base English edition, with all five venues. Optional keys, not used on this base file: \"extends\" (another locale id to merge from), \"theme\" and \"layout\" (override defaults in the page contract), \"fontFaces\" ([{family, src, weight, style}]), \"logos\" or \"logo\" (watermark images), \"hook\" (a card already fully on screen at frame 0 — used on channel editions only; this base edition starts the hook caption at 0.15 s).",
+  "_note": "Every word drawn over the picture. Copy this file to work/locales/<lang>.json and translate the values. Phone numbers and cue times stay in the show code. This template is the base English edition, with all five venues. Optional keys, not used on this base file: \"extends\" (another locale id to merge from), \"theme\" and \"layout\" (override defaults in the page contract), \"fontFaces\" ([{family, src, weight, style}]), \"logos\" or \"logo\" (watermark images), \"hook\" (a card already fully on screen at frame 0 — used on channel editions only; this base edition starts the hook caption at 0.15 s). end.credits is the end-card template for any new reproduction: keep the PLATEAU line and the © OpenStreetMap contributors / ODbL line (the already-published film missed the OSM line on its end card).",
   "fonts": {
     "body": "\"Inter\", \"Noto Sans CJK JP\", sans-serif",
     "display": "\"Anton\", \"Noto Sans CJK JP\", sans-serif",
@@ -59,7 +59,7 @@
       "name2": "SHIBUYA TSUTAYA · QFRONT 2F",
       "addr": "QFRONT 2F, 21-6 Udagawacho, Shibuya",
       "hours": "7:00–22:30 (1F takeaway from 8:00)",
-      "note": "Open every day · Cashless only",
+      "note": "Irregular closing days · Cashless only",
       "short": "Starbucks SHIBUYA TSUTAYA 2F"
     },
     "loc": {
@@ -94,7 +94,7 @@
     "cta": "Save this for your next Shibuya trip",
     "credits": [
       "Buildings & roads: edited from MLIT Project PLATEAU, Shibuya City 3D city model (FY2025)",
-      "Crossing markings: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+      "Crossing markings: © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright)",
       "Venue details: official websites, November 2026. Check before you go."
     ]
   }

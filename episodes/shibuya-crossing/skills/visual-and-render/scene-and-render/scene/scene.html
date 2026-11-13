@@ -180,9 +180,11 @@ window.dbg = (v) => { post.uniforms.dbg.value = v; };
 for (const x of [-60, -30, 0, 30, 60]) for (const y of [0, 12, 40]) for (const z of [30, 0, -30, -70]) PROBE.push(new THREE.Vector3(x, y, z));
 const wrap = (ms) => ((ms % LOOP) + LOOP) % LOOP;
 window.probe = (ms) => { place(shotAt(wrap(ms))); return PROBE.map((v) => { const q = v.clone().project(cam); return [q.x * 540, q.y * 960, q.z]; }); };
-const ui = makeUI({ canvas: document.getElementById("ui"), cam, THREE, world, LOOP, lang: Q.get("lang") || "en" });
-TICK.push((ms) => { post.uniforms.tl.value = ms / LOOP; });
 const NOUI = Q.get("ui") === "0", UIONLY = Q.get("uionly") === "1";   /* ui=0: picture only (the base plate); uionly=1: just the lettering on a transparent page, for one language */
+/* ui=0 never draws lettering, so it does not load a locale: picture-only stills and the plate work before the
+   venue-cards interview, with no work/locales/ folder. Any other mode needs locales/<lang>.json. */
+const ui = NOUI && !UIONLY ? { draw() {}, ready: Promise.resolve() } : makeUI({ canvas: document.getElementById("ui"), cam, THREE, world, LOOP, lang: Q.get("lang") || "en" });
+TICK.push((ms) => { post.uniforms.tl.value = ms / LOOP; });
 if (UIONLY) { document.getElementById("gl").style.display = "none"; document.documentElement.style.background = document.body.style.background = "transparent"; }
 window.shotOverride = null;   /* for look-dev stills: window.shotOverride = {x:..,...} */
 const shotFor = (t) => window.shotOverride ? { lay: 0, cs: 1, H: 0, el: 0, yaw: 0, nr: 70, ...window.shotOverride } : shotAt(t);

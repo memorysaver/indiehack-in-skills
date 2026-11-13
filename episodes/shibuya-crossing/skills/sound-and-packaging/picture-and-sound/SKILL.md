@@ -11,7 +11,7 @@ The 3D plate is already finished. On top of it, a lettering layer draws beat cap
 
 ## Quick start
 
-Each shell block ends at a STOP. Do not run past it. In a headless run, stop at the first STOP; do not assume "use defaults".
+Each shell block ends at a STOP. Do not run past it. In a headless run, stop at the first STOP; do not assume "use defaults" unless the user has already chosen this film's defaults (then record them as the user's choice).
 
 ```
 # EPISODE = the episodes/shibuya-crossing folder (absolute path); PROJ = the project folder
@@ -44,6 +44,30 @@ python3 $EPISODE/skills/sound-and-packaging/picture-and-sound/scripts/synth_scor
 node ./compose_overlay.mjs en
 # -> ../out/shibuya-scramble_en.mp4
 ```
+
+**Trials before the full edition** (all from `$PROJ/work`; defaults stay a full-length edition from t = 0 with the score; the length is `LOOP` in `work/show.js`, 36 s on this film):
+
+```
+# Picture + lettering, no score yet (does not need synth_score.py / STOP 5b):
+node ./compose_overlay.mjs en --no-audio
+# One segment, e.g. the 17.5 s L'Occitane card, without rendering 0..17 s of plate:
+START=17 END=21 bash ./render_chunks.sh 0 1          # plate chunks c_17..c_20 only
+for i in 17 18 19 20; do echo "file 'chunks/c_$i.mp4'"; done > seg.txt
+ffmpeg -f concat -safe 0 -i seg.txt -c copy base_17-21.mp4
+node ./compose_overlay.mjs zh-TW --from=17 --duration=4 --base=base_17-21.mp4 --base-start=17 --no-audio
+# -> ../out/shibuya-scramble_zh-TW_17-21s.mp4  (overlay cached as overlays/zh-TW_17-21s.mov)
+```
+
+| Flag | Meaning |
+|---|---|
+| `--from=S` | Film second where the output starts (default 0). The lettering is drawn from film time S, and the score is read from S. |
+| `--duration=D` | Seconds to output (default: the rest of the loop after `--from`). |
+| `--loop=L` | Film length in seconds. Default: read from `LOOP` in `work/show.js` (36 s on this film; 36 if unreadable). `--from` + `--duration` must fit inside it. Set it only to override `show.js`. |
+| `--base=F` / `--base-start=B` | Plate file, and the film second at which it starts (default `base.mp4` from 0). A segment plate from `render_chunks.sh` starts at `START`. |
+| `--no-audio` | No audio input and no audio track: picture and lettering only. A finished edition keeps the score. |
+| `--audio=F` | Score file (default `audio/track.wav`). Without `--no-audio`, a missing score stops the mux with a clear message. |
+
+A segment writes its own overlay and output names (`<lang>_<S>-<E>s`), so it never replaces the full edition. Chunks rendered for a segment are named by film second and are reused by the full plate.
 
 Copy [templates/locale.json](templates/locale.json) (English) or [templates/zh-TW.json](templates/zh-TW.json) to `work/locales/<lang>.json` and translate the values. Phone numbers and cue times stay in code; they are data, not copy. A second edition can `"extends"` a base locale and override only the hook, captions, type and watermark.
 

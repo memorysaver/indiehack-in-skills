@@ -5,11 +5,13 @@
 // Adapted for this film: 1080×1920, default 36 s at 30 fps, optional ?ui=0 plate,
 // SwiftShader-friendly flags, no machine-specific browser path (set CHROME if needed).
 //
-// node render_portrait.mjs scene.html out.mp4 [--preview] [--fps=30] [--from=0 --to=36] [--mink=4] [--maxk=12] [--step=2.5] [--scale=1] [--ui=0]
+// node render_portrait.mjs scene.html out.mp4 [--preview] [--fps=30] [--from=0 --to=<LOOP from show.js>] [--mink=4] [--maxk=12] [--step=2.5] [--scale=1] [--ui=0]
 import { chromium } from "playwright"; import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { spawn } from "node:child_process";
 const [page, out, ...rest] = process.argv.slice(2), dir = path.dirname(path.resolve(page)), PREVIEW = rest.includes("--preview");
 const opt = (k, d) => { const a = rest.find((x) => x.startsWith(`--${k}=`)); return a ? +a.split("=")[1] : d; };
-const FPS = opt("fps", 30), FROM = opt("from", 0), TO = opt("to", 36), STEP = opt("step", PREVIEW ? 8 : 2.5), MINK = opt("mink", PREVIEW ? 1 : 4), MAXK = opt("maxk", PREVIEW ? 4 : 12), SHUT = opt("shutter", .6), SCALE = opt("scale", PREVIEW ? .45 : 1);
+// Default --to is the loop length from LOOP in show.js next to the page (36 s on this film; 36 if unreadable).
+const loopFromShow = () => { try { const m = fs.readFileSync(path.join(dir, "show.js"), "utf8").match(/export const LOOP\s*=\s*(\d+)/); return m ? +m[1] / 1000 : null; } catch { return null; } };
+const FPS = opt("fps", 30), FROM = opt("from", 0), TO = opt("to", loopFromShow() ?? 36), STEP = opt("step", PREVIEW ? 8 : 2.5), MINK = opt("mink", PREVIEW ? 1 : 4), MAXK = opt("maxk", PREVIEW ? 4 : 12), SHUT = opt("shutter", .6), SCALE = opt("scale", PREVIEW ? .45 : 1);
 const JIT = [[-.375, -.125], [.125, -.375], [.375, .125], [-.125, .375]], FF = process.env.FFMPEG || "ffmpeg";
 const ctype = (f) => f.endsWith(".html") ? "text/html" : /\.m?js$/.test(f) ? "text/javascript" : f.endsWith(".png") ? "image/png" : f.endsWith(".svg") ? "image/svg+xml" : /\.(ttf|otf)$/.test(f) ? "font/ttf" : f.endsWith(".jpg") ? "image/jpeg" : f.endsWith(".json") ? "application/json" : "application/octet-stream";
 const srv = http.createServer((q, r) => { const f = path.join(dir, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": ctype(f) }); r.end(b); } }); }).listen(0);
@@ -18,6 +20,7 @@ if (process.env.CHROME) launch.executablePath = process.env.CHROME;
 const b = await chromium.launch(launch), p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
 p.on("pageerror", (e) => { console.error("[page]", e.message); process.exitCode = 1; });
 const lang = (rest.find((x) => x.startsWith("--lang=")) || "--lang=en").slice(7);
+if (opt("ui", 1) !== 0 && !fs.existsSync(path.join(dir, "locales", `${lang}.json`))) { console.error(`no locales/${lang}.json: pass --ui=0 for the picture plate (no locale needed), or copy a locale after the venue-cards interview`); await b.close(); srv.close(); process.exit(1); }
 await p.goto(`http://localhost:${srv.address().port}/${path.basename(page)}?scale=${SCALE}&ui=${opt("ui", 1)}&sm=${opt("sm", 4096)}&lang=${lang}`); await p.waitForFunction(() => window.renderMany && window.READY === true && window.probe, null, { timeout: 120000 });
 const n = Math.round((TO - FROM) * FPS), dt = 1000 / FPS, t0 = FROM * 1000;
 const move = async (a, c) => { const [P, Q] = await p.evaluate(([a, c]) => [window.probe(a), window.probe(c)], [a, c]);

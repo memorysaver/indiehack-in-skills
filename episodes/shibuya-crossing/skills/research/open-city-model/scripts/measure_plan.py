@@ -21,11 +21,26 @@ Method (matches the worked example):
   --junction-radius metres of the origin (default 25).
 - Islands are unioned, then split, then filtered by distance to origin.
 - Kerb gaps are sidewalk-to-sidewalk, not painted-crosswalk lengths.
+  --kerb-grow M grows every sidewalk component by M metres (mitre joins)
+  before measuring, as prep_scene.py does when it unions sidewalks (0.06 m).
+  The film's labelled gaps were measured that way: each is the raw model gap
+  minus 2 × 0.06 m. The default (0) reports the raw model gap.
+- Sidewalk components can be named: --tags (gml:id → tag, with --buildings)
+  names the component nearest each tagged footprint (within 3 m; a corner
+  with two tagged buildings is named "a/b"), and --label-point NAME:lat,lon
+  names the component nearest that point (within 5 m). A point name wins.
+- Carriageway width across an arm: a line perpendicular to the arm at each
+  distance is cut by the carriageway union. --arm-pick nearest (default) takes
+  the piece the arm point lies in, or the closest piece, and records how far
+  off the arm it is; a piece more than 3 m off is flagged. --arm-pick longest
+  is the older behaviour; on a busy junction it can report a different road.
 
-Example (this film; bearings are the OSM arm ranges used on the worked example):
+Example (this film):
   python3 measure_plan.py --buildings buildings_near.json --roads tran_lod3_near.json \
       --origin 35.65951,139.70048 \
-      --arms 'W:277,N:14,NW:303,E:94.5,S:190' --distances 30,40,50 \
+      --arms 'W:277,N:14,NW:318,E:94.5,S:190' --distances 30,40,50 \
+      --kerb-grow 0.06 --tags ../work/tags.json \
+      --label-point 'hachiko:35.6590597,139.7006279' \
       --report RESULTS.md --plan plan_check.png
 """
 from __future__ import annotations
@@ -100,8 +115,12 @@ def _near(parts, radius: float) -> list:
     return [g for g in parts if g.distance(origin) <= radius]
 
 
-def carriageway_width(union, bearing_deg: float, dist: float) -> float | None:
-    """Width of the carriageway union along a line perpendicular to the arm, at dist metres from the origin."""
+def carriageway_width(union, bearing_deg: float, dist: float, pick: str = "nearest"):
+    """Width of the carriageway union along a line perpendicular to the arm, at dist metres from the origin.
+
+    Returns (width, off_arm): the length of the chosen piece of the cut line and
+    its distance from the arm point (0 when the arm point lies on it).
+    """
     rad = math.radians(bearing_deg)
     # arm direction (compass: 0 north, 90 east)
     ux, uy = math.sin(rad), math.cos(rad)
@@ -109,13 +128,30 @@ def carriageway_width(union, bearing_deg: float, dist: float) -> float | None:
     cx, cy = ux * dist, uy * dist
     line = LineString([(cx - px * 200, cy - py * 200), (cx + px * 200, cy + py * 200)])
     hit = union.intersection(line)
-    if hit.is_empty:
-        return None
-    if hit.geom_type == "MultiLineString":
-        length = max(g.length for g in hit.geoms)
-    else:
-        length = hit.length
-    return round(length, 1)
+    pieces = [g for g in (hit.geoms if hasattr(hit, "geoms") else [hit]) if not g.is_empty and g.length > 0]
+    if not pieces:
+        return None, None
+    c = Point(cx, cy)
+    g = max(pieces, key=lambda g: g.length) if pick == "longest" else min(pieces, key=lambda g: g.distance(c))
+    return round(g.length, 1), round(g.distance(c), 1)
+
+
+def _label_sidewalks(walk, tag_fps: dict, points: dict) -> list:
+    """Name sidewalk components. Each tag or point goes to its single nearest
+    component (tags within 3 m, points within 5 m); a component that gets
+    several tags is named "a/b" (nearest first). A point name replaces tags."""
+    by_tags = [[] for _ in walk]
+    for tag, fp in tag_fps.items():
+        ds = [(w.distance(fp), i) for i, w in enumerate(walk)]
+        if ds and min(ds)[0] <= 3:
+            d, i = min(ds)
+            by_tags[i].append((d, tag))
+    labels = ["/".join(tag for _, tag in sorted(ts)) for ts in by_tags]
+    for name, pt in points.items():
+        ds = [(w.distance(pt), i) for i, w in enumerate(walk)]
+        if ds and min(ds)[0] <= 5:
+            labels[min(ds)[1]] = name
+    return labels
 
 
 def main(argv=None) -> int:
@@ -133,6 +169,10 @@ def main(argv=None) -> int:
     p.add_argument("--junction-radius", type=float, default=25, help="keep junction components that come this close to the origin (m)")
     p.add_argument("--island-radius", type=float, default=80, help="keep island components whose minimum distance to the origin is at most this (m)")
     p.add_argument("--min-gap", type=float, default=0.05, help="ignore kerb gaps shorter than this (m); residual contact after union")
+    p.add_argument("--kerb-grow", type=float, default=0.0, help="grow each sidewalk component by this (m) before measuring gaps; the film used 0.06 (default 0 = raw model)")
+    p.add_argument("--arm-pick", choices=["nearest", "longest"], default="nearest", help="which piece of the cross-section line is the arm's width (default nearest)")
+    p.add_argument("--tags", type=Path, default=None, help="JSON map gml:id -> tag (as for prep_scene.py); names sidewalk components after tagged footprints; needs --buildings and --origin")
+    p.add_argument("--label-point", action="append", default=[], help="NAME:lat,lon — name the sidewalk component at that point (repeatable); needs --origin")
     p.add_argument("--report", type=Path, default=None)
     p.add_argument("--plan", type=Path, default=None)
     p.add_argument("-o", "--output", type=Path, default=Path("plan_measures.json"))
@@ -179,24 +219,57 @@ def main(argv=None) -> int:
         road_u = None
 
     origin = Point(0, 0)
+    tag_fps, points = {}, {}
+    if (args.tags or args.label_point) and not args.origin:
+        raise SystemExit("--tags and --label-point need --origin")
+    if args.origin:
+        lat0, lon0 = parse_origin(args.origin)
+        for spec in args.label_point:
+            name, ll = spec.split(":", 1)
+            la, lo = (float(v) for v in ll.split(","))
+            points[name.strip()] = Point(*to_xy(la, lo, lat0, lon0))
+        if args.tags:
+            if not args.buildings:
+                raise SystemExit("--tags needs --buildings")
+            tagmap = json.loads(args.tags.read_text(encoding="utf-8"))
+            tagmap = {k: (v if isinstance(v, str) else v.get("tag", "")) for k, v in tagmap.items()}
+            for b in json.loads(args.buildings.read_text(encoding="utf-8")):
+                tag = tagmap.get(b.get("id") or "")
+                fp = b.get("footprint") or []
+                if tag and len(fp) >= 3:
+                    tag_fps[tag] = Polygon([to_xy(la, lo, lat0, lon0) for la, lo in fp]).buffer(0)
+    labels = _label_sidewalks(walk, tag_fps, points)
+    grown = [w.buffer(args.kerb_grow, join_style=2) for w in walk] if args.kerb_grow else walk
     gaps = []
-    for i, a in enumerate(walk):
-        for j, b in enumerate(walk[i + 1 :], start=i + 1):
+    for i, a in enumerate(grown):
+        for j, b in enumerate(grown[i + 1 :], start=i + 1):
             d = a.distance(b)
             if d < args.min_gap:
                 continue
-            gaps.append({"a": i, "b": j, "m": round(d, 1)})
+            g = {"a": i, "b": j, "m": round(d, 1)}
+            if labels[i] or labels[j]:
+                g["pair"] = f"{labels[i] or i} ↔ {labels[j] or j}"
+            gaps.append(g)
     gaps.sort(key=lambda g: g["m"])
     report["kerb_gaps_m"] = gaps
+    report["kerb_grow_m"] = args.kerb_grow
     report["sidewalk_components"] = len(walk)
+    report["sidewalk_labels"] = {str(i): lab for i, lab in enumerate(labels) if lab}
 
     if args.arms and road_u is not None:
         arms = _parse_arms(args.arms)
         dists = [float(x) for x in args.distances.split(",") if x.strip()]
+        report["arm_pick"] = args.arm_pick
+        report["arm_off_m"] = {}
         for name, bearing in arms.items():
-            report["arm_widths_m"][name] = {
-                str(int(d) if d.is_integer() else d): carriageway_width(road_u, bearing, d) for d in dists
-            }
+            report["arm_widths_m"][name], report["arm_off_m"][name] = {}, {}
+            for d in dists:
+                key = str(int(d) if d.is_integer() else d)
+                w, off = carriageway_width(road_u, bearing, d, args.arm_pick)
+                report["arm_widths_m"][name][key] = w
+                report["arm_off_m"][name][key] = off
+                if off is not None and off > 3:
+                    print(f"note: arm {name} at {key} m — the measured piece is {off} m off the arm line; check the bearing", file=sys.stderr)
 
     for i, poly in enumerate(islands):
         c = poly.centroid
@@ -241,6 +314,11 @@ def main(argv=None) -> int:
     print(f"wrote {args.output}")
     print("junction_area_m2", report.get("junction_area_m2"))
     print("kerb_gaps_m", [g["m"] for g in report["kerb_gaps_m"][:12]])
+    named = [g for g in report["kerb_gaps_m"] if g.get("pair") and "↔" in g["pair"] and not any(ch.isdigit() for ch in g["pair"].replace("↔", ""))]
+    if named:
+        print("named kerb gaps", [(g["pair"], g["m"]) for g in named])
+    if report["arm_widths_m"]:
+        print("arm widths", report["arm_widths_m"])
     print("islands", [(i["area_m2"], i["c"]) for i in report["islands"]])
 
     if args.plan:
@@ -298,12 +376,21 @@ def main(argv=None) -> int:
             "## Shortest kerb-to-kerb gaps (sidewalk component to sidewalk component)",
             "",
         ]
+        if args.kerb_grow:
+            lines += [f"Each sidewalk grown by {args.kerb_grow:g} m before measuring (raw model gap − {2 * args.kerb_grow:g} m).", ""]
         for g in report["kerb_gaps_m"][:16]:
-            lines.append(f"- sidewalk {g['a']} ↔ {g['b']}: {g['m']} m")
+            lines.append(f"- sidewalk {g['a']} ↔ {g['b']}: {g['m']} m" + (f" ({g['pair']})" if g.get("pair") else ""))
+        named = [g for g in report["kerb_gaps_m"][16:] if g.get("pair") and not any(ch.isdigit() for ch in g["pair"].replace("↔", ""))]
+        if named:
+            lines += ["", "Named pairs beyond the 16 shortest:", ""]
+            lines += [f"- sidewalk {g['a']} ↔ {g['b']}: {g['m']} m ({g['pair']})" for g in named]
+        if report["sidewalk_labels"]:
+            lines += ["", "Sidewalk names: " + ", ".join(f"{i} = {lab}" for i, lab in report["sidewalk_labels"].items())]
         if report["arm_widths_m"]:
-            lines += ["", "## Carriageway width by arm (m)", ""]
+            lines += ["", f"## Carriageway width by arm (m; piece picked: {args.arm_pick})", ""]
             for name, widths in report["arm_widths_m"].items():
-                bits = ", ".join(f"{d} m → {w}" for d, w in widths.items())
+                offs = report["arm_off_m"][name]
+                bits = ", ".join(f"{d} m → {w}" + (f" ({offs[d]} m off the arm)" if offs[d] else "") for d, w in widths.items())
                 lines.append(f"- {name}: {bits}")
         if report["islands"]:
             lines += ["", "## Islands", ""]

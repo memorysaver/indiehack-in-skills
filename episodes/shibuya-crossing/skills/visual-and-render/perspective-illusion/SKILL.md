@@ -17,10 +17,13 @@ A level camera on a very long lens (about 2° from hundreds of metres away) flat
 
 ```
 # EPISODE = this episodes/shibuya-crossing folder (absolute path)
+# PROJ = your project folder; scene work happens in $PROJ/work (as in every skill here)
+cd $PROJ
 git clone https://github.com/dotslashsimran/simcraft
 export SIMCRAFT=$PWD/simcraft
 mkdir -p work/stills && cd work
 printf '{"type":"module"}' > package.json && npm i three@0.170.0 playwright@1.60.0
+npx playwright install chromium   # the browser build this playwright version expects
 cp -r $SIMCRAFT/skills/video/perspective-illusion/templates/* .
 # That copy includes templates/cutouts/. On this film the six ad boards used
 # those samples (MIT, Copyright (c) 2026 Simran Sachdeva). This repo does not
@@ -34,12 +37,16 @@ cp -r $SIMCRAFT/skills/video/perspective-illusion/templates/* .
 cp $EPISODE/skills/visual-and-render/scene-and-render/scene/{scene.html,city.js,paint.js,crowd.js,show.js} .
 cp $EPISODE/skills/visual-and-render/scene-and-render/scripts/*.{mjs,sh} .
 
-# Stills at key times (run the copied scripts from work/, where node_modules lives)
-node ./still.mjs scene.html keys --t=0,2000,4500,7000,11000,15500,17500,21500,26000,27500,32500
-node ./render_portrait.mjs scene.html preview.mp4 --preview
+# work/scene_data.json must already exist: open-city-model's prep_scene.py
+# writes it (see that skill, or the scene-and-render Quick start).
+# Stills at key times (run the copied scripts from work/, where node_modules lives).
+# --ui=0 = picture only: no locale file is needed. Copy a locale only after
+# the venue-cards interview (STOP 5a in the master flow).
+node ./still.mjs scene.html keys --ui=0 --t=0,2000,4500,7000,11000,15500,17500,21500,26000,27500,32500
+node ./render_portrait.mjs scene.html preview.mp4 --preview --ui=0
 ```
 
-Fix things on stills and previews. Render the full plate only once the preview is approved. Set `$FFMPEG` if ffmpeg is not on the PATH. See [scene-and-render](../scene-and-render/SKILL.md) for the chunked 36 s plate.
+Inspect and fix the stills and the preview before you render the full plate. This is a QA check, not an extra user interview: do not stop to ask for approval unless the viewer asked to approve the preview. Set `$FFMPEG` if ffmpeg is not on the PATH. See [scene-and-render](../scene-and-render/SKILL.md) for the chunked 36 s plate.
 
 ## Templates (upstream)
 

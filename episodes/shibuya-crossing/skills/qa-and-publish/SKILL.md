@@ -38,7 +38,7 @@ The landscape `blink_map.py` from the upstream skill is also in [visual-and-rend
 - [ ] Type, cards and watermarks sit in y 285–1635 at 1080×1920
 - [ ] Every name, address, hour, phone and caption still matches `FACTS.md`. If a source conflict was never closed, the on-screen line stays narrow
 - [ ] Generated illustrations are not labelled as official photos
-- [ ] Credits match the data licences (below)
+- [ ] Credits match the data licences (below); the end card has the PLATEAU line and `© OpenStreetMap contributors`, ODbL
 
 On this film, a later copy pass also checked published descriptions against official pages and narrowed lines that overstated hours or house rules. Do the same for any text that will go out with the film.
 
@@ -47,11 +47,11 @@ On this film, a later copy pass also checked published descriptions against offi
 Wording has to follow the dataset policy. This is what the film should have carried, and what a reproduction should put on the end card:
 
 - Buildings and roads: edited from MLIT Project PLATEAU, Shibuya City 3D city model (FY2025). Japanese form: 「出典：国土交通省 Project PLATEAU 渋谷区 3D都市モデル（2025年度）を加工して作成」. The policy requires credit and an “edited” mark. Do not imply that the government or the municipality endorses the film; check the current PDL 1.0 / site policy.
-- Crossing markings: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). A published derivative database (the Overpass extract, `osm_scene.json`, a crossing table) must itself be distributed under ODbL. **History:** the shipped English, Traditional Chinese and indiehack end cards listed PLATEAU only. OSM appeared in one channel’s description text, not on the end card. That was a miss. The published film will not be re-edited; add the OSM credit to the description (below) and to the end card of any new reproduction.
+- Crossing markings: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). A published derivative database (the Overpass extract, `osm_scene.json`, a crossing table) must itself be distributed under ODbL. **History:** the shipped English, Traditional Chinese and indiehack end cards listed PLATEAU only. OSM appeared in one published description, not on the end card. That was a miss. The published film will not be re-edited; add the OSM credit to the description (below) and to the end card of any new reproduction.
 - Venue details: official websites, date-stamped (2026-11-10), with “check before you go”.
 - Card illustrations: generated (check the generator’s terms); soundtrack: synthesised. No sample-library credit.
 
-A fill-in sheet is in [templates/credits.md](templates/credits.md). The locale templates already include the OSM end-card line for new editions.
+A fill-in sheet is in [templates/credits.md](templates/credits.md). For any new reproduction, the end card must read `© OpenStreetMap contributors` with the ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)) as well as the PLATEAU line; the `end.credits` lists in `picture-and-sound/templates/locale.json` and `zh-TW.json` are that template. This does not change the already-published film, which was not recut.
 
 ## Description text
 
