@@ -34,7 +34,7 @@ Scripts in `work/` read research files as `../research/…`.
 
 ```
 # EPISODE = this episodes/shibuya-crossing folder (absolute path)
-# PROJ    = your project folder for this film
+# PROJ    = your project folder for this film; keep it outside the clone
 export EPISODE=/absolute/path/to/episodes/shibuya-crossing
 export PROJ=/absolute/path/to/shibuya-short
 mkdir -p $PROJ/{research/assets,research/raw,work/stills,work/locales,work/audio,work/chunks,out}
@@ -85,7 +85,7 @@ python3 $EPISODE/skills/research/open-city-model/scripts/prep_scene.py \
 # see scene-and-render Quick start and look-and-style "Install and check the fonts".
 # Picture-only stills and the plate use --ui=0: no locale file is needed, so
 # they do not wait for the venue-cards interview.
-node ./still.mjs scene.html keys --ui=0 --t=0,2000,4500,7000,11000,15500,17500,21500,26000,27500,32500
+node ./still.mjs scene.html keys --ui=0 --t=0,1500,3000,4000,5000,6000,7000,10000,11000,14000,15500,16500,17500,20500,21500,24500,26000,26500,27500,30500,32500,35500
 # Optional trial of one segment before the whole plate (chunks are reused later):
 #   START=17 END=21 bash ./render_chunks.sh 0 1
 bash ./render_chunks.sh 0 2 &  bash ./render_chunks.sh 1 2 &
@@ -96,7 +96,7 @@ ffmpeg -f concat -safe 0 -i chunks.txt -c copy base.mp4
 ```
 
 **STOP (5a) — how the cards should be done.** Run the venue-cards interview ($EPISODE/skills/sound-and-packaging/venue-cards/SKILL.md, Step 0): twelve questions in one message, then wait. They are listed with their defaults under step 5 below.
-- *Default (this film's base edition):* five cards for the five worked venues, all fields, English and Traditional Chinese, the film's card style and timing, generated tiles, and the 2026-11-10 copy re-read before publishing. The end credits add the OSM line the published film missed.
+- *Default (this film's base edition):* five cards for the five worked venues, verified fields only, English and Traditional Chinese, the film's card style and timing, generated tiles, and the supplied default copy re-read before publishing. The end credits add the OSM line the published film missed.
 - *If the user takes the default:* write the defaults into the "Card decisions" block of the venue-stop table, then `cp $EPISODE/skills/sound-and-packaging/picture-and-sound/templates/locale.json $PROJ/work/locales/en.json` (and `zh-TW.json` → `locales/zh-TW.json`). `VENUES` in `show.js` already holds these five cards; there is nothing to re-time.
 - Do not copy a locale or run compose before this answer is written.
 
@@ -176,7 +176,7 @@ Before writing any card copy, copying a locale file, or editing `VENUES`, read `
 7. Pin and yellow outline? *Default: on.*
 8. Timing / hold length? *Default: 380 ms in, about 3.5–4 s on screen, 260 ms out, on the 500 ms beat grid.*
 9. Do they already have venues or stops in mind? *Default: no — choose from the research pack using the visibility rule.*
-10. Re-read official pages today, or start from the film’s 2026-11-10 copy? *Default: start from that copy, then re-read official pages before publishing (hours change).*
+10. Re-read official pages today, or start from the supplied default copy? *Default: start from that copy, then re-read official pages before publishing (hours change).*
 11. End list, header progress dots, and end-card credits on or off? *Default: all on.*
 12. Which edition? *Default: base (hook caption at 0.15 s, no frame-0 hook card).*
 

@@ -55,6 +55,15 @@ def _sc(e, n, sb, cb):
     return (round(e * cb - n * sb, 2), round(-(e * sb + n * cb), 2))
 
 
+def _positive_measure(value):
+    """Reject missing values and PLATEAU unknown-value sentinels."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) and 0 < value < 9999 else None
+
+
 def _shape(ring, holes=None):
     if Polygon is None:
         raise SystemExit("prep_scene.py needs shapely (see requirements.txt)")
@@ -126,6 +135,7 @@ def main(argv=None) -> int:
     sb, cb = math.sin(math.radians(args.bearing)), math.cos(math.radians(args.bearing))
     tags = _load_tags(args.tags) if args.tags else {}
     out = {"bearing": args.bearing, "origin": [lat0, lon0], "buildings": [], "walk": [], "island": [], "road": []}
+    missing_heights = missing_storeys = lod1_fallbacks = zero_fallbacks = 0
 
     for b in json.loads(args.buildings.read_text(encoding="utf-8")):
         fp = [_sc(*to_xy(la, lo, lat0, lon0), sb, cb) for la, lo in b["footprint"]]
@@ -137,9 +147,20 @@ def main(argv=None) -> int:
         c = P.centroid
         if args.max_dist is not None and math.hypot(c.x, c.y) > args.max_dist:
             continue
-        h = float(b["measuredHeight"] or 0) or (
-            (b["lod1_zmax"] - b["lod1_zmin"]) if b.get("lod1_zmax") is not None and b.get("lod1_zmin") is not None else 0
-        )
+        h = _positive_measure(b.get("measuredHeight"))
+        if h is None:
+            missing_heights += 1
+            zmin, zmax = b.get("lod1_zmin"), b.get("lod1_zmax")
+            h = _positive_measure(zmax - zmin) if zmin is not None and zmax is not None else None
+            if h is None:
+                h = 0  # Unknown height: no invented vertical extent.
+                zero_fallbacks += 1
+            else:
+                lod1_fallbacks += 1
+        st = _positive_measure(b.get("storeysAbove"))
+        if st is None:
+            missing_storeys += 1
+            st = 0
         top = (b["lod2_zmax"] - b["lod2_zmin"]) if b.get("lod2_zmax") is not None and b.get("lod2_zmin") is not None else h
         gid = b.get("id") or ""
         short = gid[5:13] if gid.startswith("bldg_") and len(gid) >= 13 else gid
@@ -152,10 +173,18 @@ def main(argv=None) -> int:
                 "name": b.get("name"),
                 "h": round(h, 1),
                 "top": round(top, 1),
-                "st": int(b["storeysAbove"] or 0) if b.get("storeysAbove") else 0,
+                "st": int(st),
                 "c": [round(c.x, 1), round(c.y, 1)],
                 "fp": [[round(x, 2), round(y, 2)] for x, y in list(P.exterior.coords)[:-1]],
             }
+        )
+
+    if missing_heights or missing_storeys:
+        print(
+            f"WARNING: retained buildings: {missing_heights} heights treated as missing "
+            f"(fallback used: {lod1_fallbacks} LOD1 z-spans, {zero_fallbacks} zero heights); "
+            f"{missing_storeys} storeys treated as missing (fallback used: 0).",
+            file=sys.stderr,
         )
 
     tr = json.loads(args.roads.read_text(encoding="utf-8"))

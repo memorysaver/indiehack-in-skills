@@ -42,7 +42,7 @@ cp $EPISODE/skills/visual-and-render/scene-and-render/scripts/*.{mjs,sh} .
 # Stills at key times (run the copied scripts from work/, where node_modules lives).
 # --ui=0 = picture only: no locale file is needed. Copy a locale only after
 # the venue-cards interview (STOP 5a in the master flow).
-node ./still.mjs scene.html keys --ui=0 --t=0,2000,4500,7000,11000,15500,17500,21500,26000,27500,32500
+node ./still.mjs scene.html keys --ui=0 --t=0,1500,3000,4000,5000,6000,7000,10000,11000,14000,15500,16500,17500,20500,21500,24500,26000,26500,27500,30500,32500,35500
 node ./render_portrait.mjs scene.html preview.mp4 --preview --ui=0
 ```
 

@@ -54,11 +54,11 @@
       "short": "Shibuya Nishimura Fruits Parlour"
     },
     "sbux": {
-      "tag": "100 seats looking down on the crossing",
+      "tag": "Above the crossing on 2F",
       "name": "STARBUCKS",
       "name2": "SHIBUYA TSUTAYA · QFRONT 2F",
       "addr": "QFRONT 2F, 21-6 Udagawacho, Shibuya",
-      "hours": "7:00–22:30 (1F takeaway from 8:00)",
+      "hours": "7:00–22:30",
       "note": "Irregular closing days · Cashless only",
       "short": "Starbucks SHIBUYA TSUTAYA 2F"
     },
@@ -66,16 +66,16 @@
       "tag": "A café whose sign faces the crossing",
       "name": "L'OCCITANE CAFÉ",
       "name2": "SHIBUYA TOKYO · ロクシタンカフェ",
-      "addr": "Shibuya Ekimae Bldg 2–3F, 2-3-1 Dogenzaka",
-      "hours": "10:00–23:00 (last order 22:00)",
-      "note": "One order per person · No seat requests",
+      "addr": "",
+      "hours": "",
+      "note": "",
       "short": "L'Occitane Café SHIBUYA TOKYO"
     },
     "ushi": {
-      "tag": "Same building, two floors up",
+      "tag": "Same building, 4F and 5F",
       "name": "USHIHACHI 極",
       "name2": "Wagyu yakiniku · 渋谷 和牛焼肉",
-      "addr": "Shibuya Ekimae Bldg 4F, 2-3-1 Dogenzaka",
+      "addr": "Shibuya Ekimae Bldg 4F and 5F, 2-3-1 Dogenzaka",
       "hours": "Mon–Fri 11:00–15:30 / 17:00–23:00",
       "note": "Sat, Sun & hols 11:00–23:00 · Open every day",
       "short": "USHIHACHI 極 · wagyu yakiniku"
@@ -86,7 +86,7 @@
       "name2": "Crossing View & Rooftop Lounge",
       "addr": "MAGNET by SHIBUYA109 rooftop, 1-23-10 Jinnan",
       "hours": "10:00–22:00 (last entry 21:30)",
-      "note": "¥1,800 incl. 1 drink · No booking needed",
+      "note": "",
       "short": "MAG8 rooftop lounge"
     }
   },

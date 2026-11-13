@@ -1,0 +1,32 @@
+[
+  {
+    "footprint": [[35.65951, 139.70048], [35.65951, 139.70058], [35.65961, 139.70058], [35.65961, 139.70048]],
+    "lod2_zmin": null,
+    "lod2_zmax": null,
+    "id": "sentinel",
+    "measuredHeight": -9999,
+    "storeysAbove": 9999,
+    "lod1_zmin": 30,
+    "lod1_zmax": 42
+  },
+  {
+    "footprint": [[35.65951, 139.70048], [35.65951, 139.70058], [35.65961, 139.70058], [35.65961, 139.70048]],
+    "lod2_zmin": null,
+    "lod2_zmax": null,
+    "id": "measured",
+    "measuredHeight": 18.5,
+    "storeysAbove": 5,
+    "lod1_zmin": 30,
+    "lod1_zmax": 47
+  },
+  {
+    "footprint": [[35.65951, 139.70048], [35.65951, 139.70058], [35.65961, 139.70058], [35.65961, 139.70048]],
+    "lod2_zmin": null,
+    "lod2_zmax": null,
+    "id": "unknown",
+    "measuredHeight": 9999,
+    "storeysAbove": -9999,
+    "lod1_zmin": null,
+    "lod1_zmax": null
+  }
+]

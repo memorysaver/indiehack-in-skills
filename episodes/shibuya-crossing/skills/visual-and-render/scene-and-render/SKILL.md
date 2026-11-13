@@ -59,7 +59,7 @@ ls cutouts   # expect cat can mecha nigiri onigiri sneaker .png + LICENSE-simcra
 # --ui=0 stills still render with missing fonts, but facade lettering falls back.
 
 node ./still.mjs scene.html keys --ui=0 \
-  --t=0,2000,4500,7000,11000,15500,17500,21500,26000,27500,32500
+  --t=0,1500,3000,4000,5000,6000,7000,10000,11000,14000,15500,16500,17500,20500,21500,24500,26000,26500,27500,30500,32500,35500
 node ./render_portrait.mjs scene.html preview.mp4 --preview --ui=0
 
 # A trial segment first, if you like: START/END are film seconds; the chunks

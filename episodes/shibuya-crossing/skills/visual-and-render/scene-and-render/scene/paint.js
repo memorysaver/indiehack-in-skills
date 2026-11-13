@@ -98,7 +98,7 @@ export function heroPainters({ C }) {
       k.R(0, 41.5, wm, 4.4, "#c9ccd6"); k.R(0, 41.4, wm, .22, "#6f7890"); k.T("QFRONT", wm / 2, 43.6, 1.9, "#1b2440", { font: DISP, spacing: .5 });
       k.R(0, 13.6, wm, 4, GL); k.R(0, 16.6, wm, 1, GL2); k.T("SHARE LOUNGE", wm / 2, 15, 1.05, "#f4f1ea", { spacing: .22 });
       k.R(0, 9.4, wm, 4.2, "#2b3b5e"); g.strokeStyle = "#dfe3ea"; g.lineWidth = .16 * ppm; for (let x = 0; x < wm; x += 4.25) { g.beginPath(); g.moveTo(k.X(x), k.Y(9.4)); g.lineTo(k.X(x + 4.25), k.Y(13.6)); g.moveTo(k.X(x + 4.25), k.Y(9.4)); g.lineTo(k.X(x), k.Y(13.6)); g.stroke(); }
-      // 2F: the Starbucks window band (100 seats over the crossing): lettering on the fascia, seats behind the glass
+      // 2F: the Starbucks window band over the crossing: lettering on the fascia, seats behind the glass
       k.R(0, 4.6, wm, 4.8, "#5b4636"); k.R(.4, 6.1, wm - .8, 3, WARM); for (let x = 1.2; x < wm - .6; x += 1.9) { k.R(x - .05, 8, .1, 1.1, "#3d2f26"); k.C_(x, 7.95, .24, "#ffb23f"); }
       people(k, .8, wm - 4, 6.1, 13, 3); k.R(.4, 6.1, wm - .8, .4, "#3d2f26");
       k.R(0, 4.6, wm, 1.5, "#1f3b33"); k.R(0, 9.2, wm, .3, "#e9e4d6"); k.T("STARBUCKS", wm / 2 - 1.9, 5.36, .98, "#ffffff", { spacing: .42, weight: 900 }); k.T("2F", wm - 5.2, 5.36, .7, "#ffd23f", { weight: 900 });
@@ -191,7 +191,7 @@ export function heroPainters({ C }) {
     for (const y of [15.6, 19.5]) { k.R(0, y, wm, F, "#c4c9d6"); k.R(.4, y + .9, wm - .8, 2.2, GL); k.R(.4, y + 2.4, wm - .8, .7, GL2); for (let x = 2.2; x < wm - 1; x += 2.2) k.R(x, y + .9, .16, 2.2, "#c4c9d6"); }
     // 4F: wagyu yakiniku
     k.R(0, 11.7, wm, F, "#2a2530"); k.R(.4, 12.1, wm - .8, 3.1, "#3d2a2a"); for (let x = 1.4; x < wm - 1; x += 2.1) k.C_(x, 14.5, .22, "#ffb23f");
-    k.T("渋谷 USHIHACHI 極", wm / 2, 13.75, 1.12, "#f6efe2", { font: DISP, maxW: wm - 1.2 }); k.T("和牛焼肉  4F", wm / 2, 12.55, .56, "#ffd23f", { spacing: .1 });
+    k.T("渋谷 USHIHACHI 極", wm / 2, 13.75, 1.12, "#f6efe2", { font: DISP, maxW: wm - 1.2 }); k.T("和牛焼肉  4F・5F", wm / 2, 12.55, .56, "#ffd23f", { spacing: .1 });
     // 2-3F: the café (two glazed storeys)
     k.R(0, 4.2, wm, 7.5, "#e9c64a"); k.R(.4, 4.6, wm - .8, 6.7, "#f7e7b4"); for (let x = 2.4; x < wm - 1; x += 2.4) k.R(x, 4.6, .16, 6.7, "#e9c64a"); k.R(.4, 7.75, wm - .8, .3, "#e9c64a");
     people(k, .9, wm - .9, 4.6, Math.round(wm * .7), 31 + face); people(k, .9, wm - .9, 8.05, Math.round(wm * .6), 37 + face); for (let x = 1.6; x < wm - 1; x += 2.4) { k.C_(x, 10.6, .3, "#d9a441"); k.C_(x, 7.2, .3, "#d9a441"); }

@@ -145,6 +145,10 @@ These parsers target **CityGML 2.0** building and transportation modules, as use
 - Kerb-to-kerb gaps are shortest distances between sidewalk polygons, **not** painted-crosswalk lengths; say whether they are raw or grown (`--kerb-grow`). Carriageway width is a cross-section of the road union at a distance along each arm, taken on the piece the arm line lies on; name the road on that piece (OSM) so a cut through a neighbouring street is caught. Name sidewalk components (`--tags`, `--label-point`) rather than quoting bare indices.
 - If lod2 roof height and `measuredHeight` disagree, report both. If two shops sit in one footprint, say so.
 
+`prep_scene.py` treats heights and storeys ≤ 0 or ≥ 9999 (including PLATEAU’s −9999 height and 9999 storeys sentinels) as missing. Height falls back to a positive LOD1 z-span, otherwise 0 (unknown, no invented vertical extent); missing storeys become 0. It warns with counts for retained buildings and each fallback. `city.js` also guards impossible heights.
+
+Self-check: `python3 -B scripts/test_prep_scene.py`.
+
 ## Step 3: Rotate into the camera axis
 
 `prep_scene.py` maps east/north into a scene frame where **−z looks along a chosen bearing** and x is to the right, in metres. The worked example used bearing 322° (Hachiko Square toward Center-gai). That file is what the Three.js scene reads.

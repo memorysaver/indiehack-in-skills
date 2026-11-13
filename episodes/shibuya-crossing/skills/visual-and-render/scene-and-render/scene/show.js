@@ -38,9 +38,9 @@ export const KEYS = [
 export const VENUES = [
   { id: "nishi", n: 1, t0: 7000, t1: 10750, img: "gen/food_parfait.png", tel: "03-3476-2002", bld: "nwblock" },
   { id: "sbux", n: 2, t0: 11000, t1: 14900, img: "gen/food_coffee.png", tel: "03-6416-3857", bld: "qfront" },
-  { id: "loc", n: 3, t0: 17500, t1: 21250, img: "gen/food_cafe.png", tel: "03-5428-1563", bld: "ekimae", pin: "left" },
+  { id: "loc", n: 3, t0: 17500, t1: 21250, img: "gen/food_cafe.png", tel: "", bld: "ekimae", pin: "left" },
   { id: "ushi", n: 4, t0: 21500, t1: 25400, img: "gen/food_yakiniku.png", tel: "03-3464-0929", bld: "ekimae", pin: "left" },
-  { id: "mag8", n: 5, t0: 27500, t1: 31500, img: "gen/food_rooftop.png", tel: "080-9194-6496", bld: "magnet" },
+  { id: "mag8", n: 5, t0: 27500, t1: 31500, img: "gen/food_rooftop.png", tel: "", bld: "magnet" },
 ];
 export const CAPTIONS = [
   { id: "hook", t0: 150, t1: 1900, pos: "hook" }, { id: "push", t0: 2000, t1: 4300, pos: "top" }, { id: "turn", t0: 4700, t1: 6800, pos: "top" },
@@ -116,10 +116,10 @@ export function makeUI({ canvas, cam, THREE, world, LOOP, lang = "en" }) {
     const X = 306 + (TH.cardEdge ? 6 : 0), RW = CW - X - 28; badge(v.n, X + 26, 46, 26); text(T.tag, X + 64, 47, 29, TH.tag, { weight: TH.weightBody, maxW: RW - 62 });
     text(T.name, X, 122, TH.nameSize || 70, INK, { font: F.display, maxW: RW, track: TH.nameTrack || 0 }); text(T.name2, X + 2, 180, 31, TH.name2, { font: F.native, weight: 900, maxW: RW });
     g.fillStyle = TH.rule; g.fillRect(X, 208, RW, 3);
-    icon("pin", X + 16, 246, 40); text(T.addr, X + 44, 246, 28, INK, { font: F.native, weight: TH.weightBody, maxW: RW - 44 });
-    icon("tel", X + 16, 304, 40); text(v.tel, X + 44, 306, TH.telSize || 50, INK, { font: F.num, weight: TH.telWeight || 900, maxW: RW - 44 });
-    icon("clock", X + 16, 362, 40); text(T.hours, X + 44, 362, 28, INK, { weight: TH.weightBody, maxW: RW - 44 });
-    const nw = Math.min(RW, width(T.note, 25, F.body, TH.weightBody) + 28); g.fillStyle = TH.noteBg; rrect(X, 392, nw, 40, Math.min(12, TH.cardRadius)); g.fill(); text(T.note, X + 14, 413, 25, TH.noteFg, { weight: TH.weightBody, maxW: nw - 26 });
+    if (T.addr) { icon("pin", X + 16, 246, 40); text(T.addr, X + 44, 246, 28, INK, { font: F.native, weight: TH.weightBody, maxW: RW - 44 }); }
+    if (v.tel) { icon("tel", X + 16, 304, 40); text(v.tel, X + 44, 306, TH.telSize || 50, INK, { font: F.num, weight: TH.telWeight || 900, maxW: RW - 44 }); }
+    if (T.hours) { icon("clock", X + 16, 362, 40); text(T.hours, X + 44, 362, 28, INK, { weight: TH.weightBody, maxW: RW - 44 }); }
+    if (T.note) { const nw = Math.min(RW, width(T.note, 25, F.body, TH.weightBody) + 28); g.fillStyle = TH.noteBg; rrect(X, 392, nw, 40, Math.min(12, TH.cardRadius)); g.fill(); text(T.note, X + 14, 413, 25, TH.noteFg, { weight: TH.weightBody, maxW: nw - 26 }); }
     g.restore(); }
 
   const capY = (c) => c.pos === "low" ? LY.lowCaptionY : c.pos === "hook" ? LY.hookY : LY.captionY;

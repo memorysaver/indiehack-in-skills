@@ -54,11 +54,11 @@
       "short": "渋谷西村フルーツパーラー"
     },
     "sbux": {
-      "tag": "俯瞰十字路口的 100 個座位",
+      "tag": "十字路口旁的 2 樓",
       "name": "STARBUCKS",
       "name2": "SHIBUYA TSUTAYA 2F店",
       "addr": "渋谷区宇田川町 21-6　QFRONT 2F",
-      "hours": "7:00–22:30（1F 外帶 8:00 起）",
+      "hours": "7:00–22:30",
       "note": "無固定公休・只收無現金支付",
       "short": "STARBUCKS 渋谷TSUTAYA 2F"
     },
@@ -66,16 +66,16 @@
       "tag": "招牌正對十字路口的咖啡廳",
       "name": "ロクシタンカフェ",
       "name2": "SHIBUYA TOKYO",
-      "addr": "渋谷区道玄坂 2-3-1　渋谷駅前ビル 2–3F",
-      "hours": "10:00–23:00（最後點餐 22:00）",
-      "note": "每人低消一份・不能指定座位",
+      "addr": "",
+      "hours": "",
+      "note": "",
       "short": "ロクシタンカフェ"
     },
     "ushi": {
-      "tag": "同一棟往上兩層・和牛燒肉",
+      "tag": "同一棟的 4、5 樓・和牛燒肉",
       "name": "USHIHACHI 極",
       "name2": "渋谷 和牛焼肉",
-      "addr": "渋谷区道玄坂 2-3-1　渋谷駅前ビル 4F",
+      "addr": "渋谷区道玄坂 2-3-1　渋谷駅前ビル 4F・5F",
       "hours": "平日 11:00–15:30／17:00–23:00",
       "note": "六日假日 11:00–23:00・無固定公休",
       "short": "和牛焼肉 USHIHACHI 極"
@@ -86,7 +86,7 @@
       "name2": "CROSSING VIEW & ROOFTOP LOUNGE",
       "addr": "渋谷区神南 1-23-10　MAGNET by SHIBUYA109 屋上",
       "hours": "10:00–22:00（最後入場 21:30）",
-      "note": "入場 ¥1,800 含 1 杯飲料・免預約",
+      "note": "",
       "short": "MAG8 屋頂酒吧"
     }
   },

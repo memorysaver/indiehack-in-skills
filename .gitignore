@@ -16,6 +16,9 @@ extract/
 # this repository's skills/research/ skill folders.
 /research/
 **/work/research/
+**/research/raw/
+**/research/assets/
+**/out/
 overpass*.json
 osm_names.json
 osm_scene.json

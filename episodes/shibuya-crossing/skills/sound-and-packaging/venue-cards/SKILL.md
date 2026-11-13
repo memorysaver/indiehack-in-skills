@@ -28,7 +28,7 @@ If they already answered some of the questions in the conversation, confirm thos
    *Default: five cards, five holds, at four camera positions (L'Occitane and USHIHACHI share the Ekimae facade and are shown as two consecutive holds).*
 
 3. **Which fields should each card show?** Name, second line, tag, address, hours, phone, note, mini-map, illustration — any of these can be off.
-   *Default: all of them. Phone numbers live in code (`VENUES[].tel`), not in the locale file. Turning a field off needs a small code change; see below.*
+   *Default: verified fields only. Phone numbers live in code (`VENUES[].tel`), not in the locale file. Empty address, hours, phone and note values are hidden.*
 
 4. **Which language or languages?**
    *Default: English and Traditional Chinese, each a locale file. The picture plate is not re-rendered.*
@@ -48,7 +48,7 @@ If they already answered some of the questions in the conversation, confirm thos
 9. **Do they already have venues or stops in mind?**
    *Default: no — choose from the research pack using the visibility rule in the next section.*
 
-10. **Re-read official pages today, or start from the film's 2026-11-10 copy?**
+10. **Re-read official pages today, or start from the supplied default copy?**
     *Default: start from that copy when reproducing this film, then re-read official pages before publishing. Hours change.*
 
 11. **Should the end list, the header progress dots, and the end-card credits appear?**
@@ -92,12 +92,12 @@ Wording lives in `locales/<lang>.json` under `venues.<id>`. Phones and cue times
 
 | Field | Role, as used on this film | Design size | Longest English / Traditional Chinese string actually used |
 |---|---|---|---|
-| `tag` | One line of context (founding year, a view, "same building, two floors up") | 29 px, weight 700, colour `#4a5070` | 38 / 19 characters |
+| `tag` | One line of context (founding year, a view, "same building, 4F and 5F") | 29 px, weight 700, colour `#4a5070` | 38 / 19 characters |
 | `name` | The name a viewer would look for | 70 px Anton, weight 900 | 17 / 11 |
 | `name2` | A gloss: English subtitle, Japanese name, or floor | 31 px, weight 900, accent red | 30 / 30 |
 | `addr` | Street address and floor | 28 px, weight 700, pin icon | 44 / 37 |
 | `hours` | Opening hours; include last order or weekend exceptions when the official page states them | 28 px, clock icon | 35 / 26 |
-| `tel` | Phone, in `VENUES[].tel`, not in the locale | 50 px Dela Gothic One | 13 (`080-9194-6496`); a `03-…` number on this film is 12 |
+| `tel` | Phone, in `VENUES[].tel`, not in the locale | 50 px Dela Gothic One | 12 for the verified `03-…` numbers |
 | `note` | One qualifier (last order, cashless, price of entry, "no reservations") | 25 px on a yellow pill | 44 / 22 |
 | `short` | End-card list name | 33 px | 32 / 22 |
 
