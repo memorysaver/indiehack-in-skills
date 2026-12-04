@@ -32,6 +32,7 @@ Steps 1–2 of the master flow (research and measurements) start right away; the
 | Episode | What’s inside |
 |---|---|
 | [澀谷十字路口 Short (Shibuya Crossing)](episodes/shibuya-crossing/) | 我們如何用官方開放資料研究、建模、渲染並包裝這支插畫風澀谷十字路口短片 · How we researched, modelled, rendered and packaged the illustrated Shibuya scramble short |
+| [SSH／Tailscale 安全檢查 (SSH & Tailscale check)](episodes/ssh-tailscale-check/) | 對你的 Mac 或 Linux 電腦做唯讀的 SSH 與 Tailscale 安全檢查，之後可選擇一步步把手機和電腦連起來 · A read-only SSH and Tailscale check of your Mac or Linux computer, with optional step-by-step help connecting your phone to it |
 
 ## Licence
 
