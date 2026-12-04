@@ -1,121 +1,124 @@
-# The six checks
+# The six checks (read-only)
 
-Opened from [../SKILL.md](../SKILL.md) Step 1. There are exactly six checks: do not add a seventh, and do not drop one unless the reader asked you to skip it.
+Opened from [../SKILL.md](../SKILL.md) Step 1. There are exactly six checks: do not add a seventh, and do not drop one unless the reader asked you to.
 
 ## Rules for every check
 
-- **Read-only.** Do not change settings, restart or reload services, delete keys, or run scripts you find. Do not use `sudo`. If a command needs `sudo`, or fails for lack of permission, skip it. Write it on the skipped list with the exact command, and mark that part 「不確定」.
-- **No connections.** Do not `ssh` anywhere, log in, or probe a port to see whether something answers. For the firewall and Tailscale, use only commands that show status: do not load rules, start or stop anything, or open the admin console.
-- **Filter on the machine.** Pipe each command through a filter (for example `awk`, `cut` or `grep`) in the same command line, so that only the needed fields reach the conversation. Never let a full configuration, an environment-variable value, file contents or a private key appear.
-- **Report conclusions and names,** not command output. Fingerprints and key types are fine.
-- **Not sure means 「不確定」.** Do not fill a gap with a default, a version or a platform behaviour you remember. Where this file says "the tutorial does not give …", do not invent the missing step: write 「不確定」 and tell the reader to check it themselves.
-- **Mac and Linux.** Where a check differs by platform, both are given below. Where the tutorial gives nothing for a platform, that is said too.
+- **Read-only.** No setting changes, no restart or reload, no deleting keys, no running scripts you find. **No `sudo`.** If a command needs `sudo` or fails for permission, do not retry it with `sudo`. Write it on the "not run, needs sudo" list with the exact command, mark that part 「不確定」, and let the reader decide whether to run it in their own terminal. If the reader runs it and tells you the filtered result (keyword lines only), you may use that result.
+- **No connections.** Do not `ssh` anywhere, log in, or probe a port. Firewall and Tailscale: status commands only. Do not open the admin console.
+- **Filter on the machine,** in the same command line, so that only the named fields reach the conversation. Never let a full configuration, an environment-variable value, file contents or a private key appear.
+- **Report conclusions and names,** not command output.
+- **†** marks an implementation choice that the sources in [sources.md](sources.md) do not cover. Use it only as written, check the output is only the fields named, and never base a safety conclusion on a † result alone. If it is unclear, write 「不確定」.
+- Where this file says 「先查再說」 or "the sources do not say", do not fill the gap: write 「不確定」 and tell the reader.
 
 ## Check 1 — Listening ports (正在監聽的 port)
 
-**Goal:** list every port something is listening on. Flag the ones bound to 0.0.0.0 or to all interfaces. Name the service behind each one. Say whether this computer's own settings show that it requires authentication; if they do not, write 「不確定」.
+**Goal:** list every port something listens on, the address it is bound to, and the program; and whether this computer's own settings show that it requires authentication (otherwise 「不確定」).
 
-**Commands (Mac and Linux):** use whichever of these exists; if both exist, use `ss`.
+**Commands (Mac and Linux):** use whichever exists; if both do, use `ss`.
 
 ```
 ss -ltnup
 lsof -iTCP -sTCP:LISTEN
 ```
 
-`ss -l` shows only listening sockets, and `-n` does not resolve service names. Filter the output to protocol, local address:port and program name.
+`ss -l` shows only listening sockets, and `-n` does not try to resolve service names. Filter to protocol, local address:port and program name (the filter is †).
 
-**How to read it:**
+**How to read the address.** Only these readings are backed by the sources:
 
-- `0.0.0.0` means every IPv4 address on this computer, so anyone who can reach the computer may reach that program. A `*` or the IPv6 "all addresses" form also means all interfaces.
-- `127.0.0.1` means only this computer itself can connect.
-- A 100.x.y.z address means only the Tailscale private network can reach it.
-- If a program name is missing because seeing it needs `sudo`, write 「不確定」 for the name and add the command to the skipped list.
+- `0.0.0.0`: any address on this computer (INADDR_ANY). Anyone who can reach the computer may reach that program.
+- `127.0.0.1`: the loopback address. Connections come only from this computer itself.
+- **This computer's Tailscale address:** first get it with `tailscale ip -4` (check 6). Only an exact match with that address counts as "bound to the Tailscale address". Do not treat another address as Tailscale just because it starts with 100.
+- **Anything else** (for example `*`, or an IPv6 form): the sources do not say how each tool shows "all addresses". Write 「不確定」 for its reach, and name the address as shown.
 
-**Authentication:** only answer this if a settings file you can read without `sudo` says so. Search for the relevant keyword only; do not print the file. Never connect to the port to test it. Otherwise write 「不確定」.
+If a program name is missing because seeing it needs `sudo`, write 「不確定」 for the name and add the command to the sudo list.
+
+**Authentication:** answer only if a settings file you can read without `sudo` says so. Search for the relevant keyword only (†), never print the file, and never connect to the port. Otherwise write 「不確定」.
 
 ## Check 2 — SSH
 
-**Is sshd running?** Use check 1: is a program named `sshd` listening? If you cannot tell, write 「不確定」.
+**Is sshd running?** From check 1: is a program named `sshd` listening? If you cannot tell, write 「不確定」.
 
-**OpenSSH version:** `ssh -V` prints the version and connects to nothing. Report whether it is 9.0 or later. If you cannot confirm that this is the same OpenSSH that `sshd` uses, say so.
+**OpenSSH version:** `ssh -V` (†: it prints the version of the `ssh` program on this computer; whether that matches the `sshd` here is 「不確定」 unless you can confirm it). Note the version for part J of [other-fixes.md](other-fixes.md); it is not a problem on its own.
 
-**Five settings:** `PasswordAuthentication`, `KbdInteractiveAuthentication`, `PermitRootLogin`, `ListenAddress`, `AllowUsers`.
+**Effective values of five keywords:** `PasswordAuthentication`, `KbdInteractiveAuthentication`, `PermitRootLogin`, `ListenAddress`, `AllowUsers`.
 
-1. Preferred: `sshd -T`, extended test mode, which prints the **effective** configuration. Filter it to those five keywords only, for example:
+1. **Preferred: `sshd -T`** (extended test mode). It checks the configuration and prints the **effective** configuration. Filter it to the five keywords (the filter is †):
 
    ```
    sshd -T | grep -i -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|listenaddress|allowusers) '
    ```
 
-   If it needs `sudo` or fails for permission, do not retry with `sudo`. Add it to the skipped list (as `sudo sshd -T | grep …` with the same filter), and use the fallback below.
-2. Fallback: read `/etc/ssh/sshd_config` with `grep` for those five keywords only, on lines that are not comments. If the file has `Include` lines, read the included files the same way. Relative paths in `Include` refer to `/etc/ssh`, and wildcards are expanded in name order. For each keyword the first value read wins, so report the first one and the file it came from. Anything you cannot read: 「不確定」.
-3. When you used the fallback, say in the report that these are the values **written in the files**, and that the effective values can only be confirmed with `sudo sshd -T`.
-4. A keyword that appears in no file: write that it is not set in the files, so its effective value is 「不確定」 until `sshd -T` is run. If `sshd -T` showed that `AllowUsers` is not set, the OpenSSH manual says login is allowed for all users.
-
-The same path, `/etc/ssh/sshd_config`, is where the tutorial points on both Mac and Linux ("一般在").
+   If it needs `sudo` or fails for permission, do not retry with `sudo`. Put `sudo sshd -T | grep …` (same filter) on the sudo list, and use step 2.
+2. **Fallback: read the files.**
+   - In `/etc/ssh/sshd_config`, look for non-comment lines with the five keywords, and for `Include` and `Match` lines. Show keyword lines only (†).
+   - For each `Include`, list which files it names (paths only). Files without an absolute path are taken to be in `/etc/ssh`, and wildcards are expanded in lexical order. Read those files the same way, keyword lines only.
+   - For each keyword, the first value read is the one used. Report that value and the file it came from.
+   - If a keyword sits after a `Match` line, it belongs to a conditional block that can override the global setting for some connections. Note this as 「不確定」, and do not merge it with the global value.
+   - In the report, say these are the values **written in the files**. Only `sudo sshd -T` can confirm the effective values.
+3. **A keyword written in no file:** report 「檔案裡沒設定」, then give OpenSSH's documented default from [sources.md](sources.md): `PasswordAuthentication` yes, `KbdInteractiveAuthentication` yes, `PermitRootLogin` prohibit-password, `ListenAddress` all local addresses, `AllowUsers` all users. Mark it 「不確定，請用 sudo sshd -T 確認」, because files you could not read, or the way this system was built, may differ.
+4. Also list the `Include`d files by name (for example, anything in `/etc/ssh/sshd_config.d/`). Part D of the guided setup uses this list.
 
 ## Check 3 — Keys (金鑰)
 
 **Private keys in `~/.ssh`:**
 
-1. List names only: `ls -a ~/.ssh`.
-2. Candidates are files `X` that have a matching `X.pub` beside them. For any other file, decide only with the success/failure test in step 4 below, never by printing it.
-3. Type and fingerprint: run `ssh-keygen -l -f ~/.ssh/X.pub` on the `.pub` file. With no `.pub` file, write 「不確定」 for the fingerprint.
-4. Passphrase test, exactly this form, which throws the output away and reports only success or failure:
+1. List file names: `ls -a ~/.ssh` (†).
+2. Candidates are files `X` with a matching `X.pub` beside them (†, a heuristic). Never print a file to find out what it is.
+3. Type and fingerprint: `ssh-keygen -l -f ~/.ssh/X.pub` (`-l` shows the fingerprint of the public key file). With no `.pub`, write 「不確定」 for the fingerprint.
+4. Passphrase test, in exactly this form. It throws the output away and reports only success or failure (the `echo` part is †):
 
    ```
    ssh-keygen -y -P '' -f <私鑰檔> > /dev/null 2>&1 && echo 成功 || echo 失敗
    ```
 
-   - 成功 (success): the key opened with an empty passphrase, so it has **no passphrase**.
+   - 成功 (success): the key opened with an empty passphrase. Report "no passphrase" (the manual says a passphrase may be empty to indicate none).
    - 失敗 (failure): write 「不確定」. Do **not** say it has a passphrase.
 
-**`authorized_keys`** (`~/.ssh/authorized_keys`, one key per line):
+**`~/.ssh/authorized_keys`** (one key per line):
 
-- For each key, report only its type and its comment, never the key itself (the long string in the middle). Try `ssh-keygen -l -f ~/.ssh/authorized_keys`. If that does not work here, cut out only the type and comment fields on the machine. If you cannot do that reliably, write 「不確定」.
-- `.bak` and other backup-looking files in `~/.ssh`: list their names.
-- Keys of unknown origin: you cannot know where a key came from. List the comments and ask the reader which ones they recognise. A key with no comment counts as "can't tell where it came from".
+- Report each line's key type and comment only, never the key itself (cutting out the fields is †). If a line has parts you cannot reliably separate, write 「不確定」 for that line rather than guessing. Do not use any other tool to list these keys.
+- List the names of `.bak` or other backup-looking files in `~/.ssh` (†, from the names alone).
+- You cannot know where a key came from. List the comments and ask the reader which ones they recognise. A line with no comment is "origin unknown".
 
 ## Check 4 — Firewall (防火牆)
 
 **Linux:**
 
-1. See which tools exist: `command -v ufw nft iptables`.
-2. `ufw`: `ufw status` shows the firewall status. If it needs `sudo`, skip it and add `sudo ufw status` to the skipped list. On Ubuntu, `ufw` is the default firewall tool, and it is disabled by default.
-3. `nft` and `iptables`: the tutorial does not give their status commands. Use only a listing or status command that the tool's own `--help` or man page shows to be read-only. If you are not sure, or it needs `sudo`, write 「不確定」 and add it to the skipped list.
+1. Which tools exist: `command -v ufw nft iptables` (†).
+2. `ufw`: `ufw status verbose` shows the firewall's status and the rules `ufw` manages. If it needs `sudo`, put `sudo ufw status verbose` on the sudo list. Background from the sources: `ufw` is Ubuntu's default firewall tool, and it is disabled by default.
+3. `nft` and `iptables`: the sources give no status command for them. Write 「不確定」, and tell the reader to check these themselves if they use them. Do not look for a command yourself.
 4. Report on, off or 「不確定」. Never enable, disable, reset or load rules.
 
-**Mac:** the tutorial does not give a command for the application firewall's status. Write 「不確定」 and ask the reader to check, following Apple's own instructions, whether the firewall is turned on.
+**Mac:** the sources give no command for the firewall's status. Write 「不確定」, and ask the reader to check, following Apple's own instructions, whether the firewall is on.
 
-## Check 5 — Plaintext passwords and API keys (明文的密碼和 API key)
+## Check 5 — Plaintext passwords and API keys
 
-**Environment variables, names only:**
+**Environment variables, names only** (†: it prints names only, never values):
 
 ```
 awk 'BEGIN { for (k in ENVIRON) print k }'
 ```
 
-This prints names only, never values. Flag names that look like secrets: they contain PASSWORD, PASSWD, SECRET, TOKEN, API_KEY, APIKEY, KEY, CREDENTIAL and the like. Say in the report that this covers only the variables your own session carries. Variables the reader sets in other terminals may not show up here.
+Flag names that look like secrets: they contain PASSWORD, PASSWD, SECRET, TOKEN, API_KEY, APIKEY, KEY, CREDENTIAL and the like. A name only *looks* like a secret; whether a real secret is stored there is 「不確定」 until the reader confirms it. Say that this covers only the variables your own session carries. On Linux, whether another program can read a process's environment depends on a permission check (see [sources.md](sources.md)).
 
-**Files under the home folder, paths only:**
+**Files under the home folder, paths only** (†):
 
-- Start with the shell startup files (such as `~/.bashrc`, `~/.zshrc`, `~/.profile`), the `~/.config` folder, and files named `.env`, searched to a limited depth. Leave out `~/.ssh` (check 3 covers it) and large dependency or cache folders.
-- Use `grep` with `-l`, so that it prints file paths only and never the matching line. For example:
+- Start with the shell startup files (such as `~/.bashrc`, `~/.zshrc`, `~/.profile`), `~/.config`, and files named `.env`, to a limited depth. Leave out `~/.ssh` (check 3) and large dependency or cache folders.
+- Use `grep` with `-l`, which prints file names only, never the matching line:
 
   ```
   grep -rIilE '(password|passwd|secret|token|api[_-]?key)[[:space:]]*[=:]' <paths>
   ```
 
-- Never open or print a match. In the report, call them "files that may contain a plaintext secret", and say which places were searched and which were not.
+- Never open a match. Call them "files that may contain a plaintext secret" (「不確定」 until the reader confirms), and say which places were and were not searched.
 
 ## Check 6 — Tailscale
 
-1. Is the command there? `command -v tailscale`.
-   - Linux: if it is not found, write "no `tailscale` command found". Do not state that Tailscale is not installed.
-   - Mac: the `tailscale` command exists only after the CLI integration is installed in the Tailscale client's settings (Standalone version). So a missing command does not mean Tailscale is not installed. Write 「不確定」, and tell the reader they can see the address in the Tailscale app.
-2. This computer's address: `tailscale ip -4` prints its 100.x.y.z address.
-3. `tailscale status`: use it only to see whether this computer is connected. It also lists other devices; do not put their names or addresses in the conversation. Filter on the machine.
-4. **Is SSH listening only on this address?** Compare the `sshd` listening addresses from check 1, and `ListenAddress` from check 2, with the 100.x.y.z address. Only that address means yes. 0.0.0.0 or all interfaces means no. Anything else, or unknown: 「不確定」.
+1. Is the command there? `command -v tailscale` (†). If it is not found, write "no `tailscale` command found". Do not conclude that Tailscale is not installed: on a Mac especially, 先查再說. The reader can look in the Tailscale app.
+2. This computer's address: `tailscale ip -4` prints this device's Tailscale IPv4 address (100.x.y.z). The Tailscale range is 100.64.0.0/10. If it prints nothing or fails, write 「不確定」.
+3. `tailscale status` gets the status of your connections to other Tailscale devices. Use it only to tell the reader whether the command ran. Do not paste other devices' names or addresses, and do not read more into its output than that.
+4. **Is SSH listening only on this address?** Compare `sshd`'s addresses from check 1, and `ListenAddress` from check 2, with the address from step 2. Only that exact address means yes. `0.0.0.0` means no. Anything else, or unknown: 「不確定」.
 5. Never run `tailscale up`, `down`, `login`, `logout` or `set`, and never open the admin console.
 
 ## After the six checks
