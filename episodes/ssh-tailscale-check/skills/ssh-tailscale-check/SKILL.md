@@ -11,15 +11,15 @@ Two layers decide who can use SSH to get into a computer. A Tailscale private ne
 
 ## Ground rules for the whole skill
 
-- **Talk to the reader in the language they write in.** If they write Chinese, use plain Traditional Chinese with Taiwan wording, in short sentences, with no emoji. The first time a term comes up, explain it in plain words using [references/glossary.md](references/glossary.md). Keep 「金鑰交換」 (key exchange) and 「登入用的金鑰」 (the key you log in with) apart: they are different things. If the reader says they do not understand, explain again more simply.
+- **Reply in whatever language the reader writes in.** Use plain words and short sentences, with no emoji. When you reply, translate the markers (Not sure, Check first, Look it up first, Consent point) into that language. Keep command names, file paths and keyword names (such as `PasswordAuthentication`) exactly as they are. The first time a term comes up, explain it in plain words using [references/glossary.md](references/glossary.md). Keep "key exchange" and "the key you log in with" apart: they are different things. If the reader says they do not understand, explain again more simply.
 - **The check is read-only.** Do not change any setting, restart or reload a service, delete a key, or run a script you find on the machine. Do not run `sudo` at any point in the check. If a step needs `sudo`, give the reader the command and let them decide whether to run it themselves.
 - **Never show secrets.** Do not print private key contents, tokens, passwords, environment-variable values or full configuration files or file contents. Key types, fingerprints, file paths and names are fine. Filter every command's output on the machine, in the same command line. Report conclusions and names, not full command output.
 - **No new connections during the check.** Do not `ssh` anywhere, log in to anything, or probe a service. Do not open the Tailscale admin console. Firewall and Tailscale: status commands only.
-- **Not sure means 「不確定」.** Do not fill a gap with a default, a version, a service name or a platform behaviour you remember. Where the files say 「先查再說」, check on this machine first, read-only; if it is still unclear, ask the reader.
-- **Only what the sources support.** [references/sources.md](references/sources.md) keeps four things apart: verbatim official quotes, this skill's own process rules (such as testing over a second connection), inferences drawn from the quotes, and † implementations. Not every line in this skill is an official quote. Commands marked **†** are implementation choices the sources do not cover. Use them only as written, check locally that the output holds only the fields named, and never base a safety conclusion on a † result alone. If it is unclear, write 「不確定」.
+- **If you are not sure, write "Not sure".** Do not fill a gap with a default, a version, a service name or a platform behaviour you remember. Where the files say "Look it up first", check on this machine first, read-only; if it is still unclear, ask the reader.
+- **Only what the sources support.** [references/sources.md](references/sources.md) keeps four things apart: verbatim official quotes, this skill's own process rules (such as testing over a second connection), inferences drawn from the quotes, and † implementations. Not every line in this skill is an official quote. Commands marked **†** are implementation choices the sources do not cover. Use them only as written, check locally that the output holds only the fields named, and never base a safety conclusion on a † result alone. If it is unclear, write "Not sure".
 - **Scope:** a Tailscale private network plus OpenSSH public keys, on Mac and Linux. Do not recommend or name any phone SSH app.
 - **Passwords and passphrases stay out of the chat.** The reader types them only in their own terminal or app.
-- **Privacy in the report.** If the reader wants to share the report, remind them to hide real host names, addresses, account names and key names first. Placeholders such as 100.x.y.z, `<帳號>` and `<要連的那台>` are fine.
+- **Privacy in the report.** If the reader wants to share the report, remind them to hide real host names, addresses, account names and key names first. Placeholders such as 100.x.y.z, `<account>` and `<computer-you-connect-to>` are fine.
 
 ## The files beside this one
 
@@ -50,46 +50,46 @@ Do not run any command before the reader answers, not even one that detects the 
 
 If the computer is not a Mac and not Linux, say that this skill only covers Mac and Linux for now, and stop.
 
-Send this in one message, in the reader's language, keeping every point. In Traditional Chinese:
+Send this in one message, in the reader's language, keeping every point. In English:
 
-> 開始前，先說明我會做什麼。第一階段是「唯讀」檢查：只看、不改。我不會改任何設定、不會重啟服務、不會刪金鑰、不會執行找到的腳本，也不會建立任何新連線，不會為了檢查去登入或試連任何服務。
+> Before we start, here is what I will do. The first stage is a read-only check: I look, and I change nothing. I will not change any setting, restart any service, delete any key or run any script I find. I will not open any new connection, and I will not log in to or try to connect to any service to check it.
 >
-> 我會看這六件事：
-> 1. 這台電腦上有哪些程式在等別人連進來（正在監聽的 port），綁在哪個位址：0.0.0.0（所有 IPv4 位址都接）、127.0.0.1（只有這台自己連得到），還是這台的 Tailscale 位址；各是什麼服務，看不看得出有沒有要求驗證。
-> 2. SSH：負責接 SSH 連線的程式 sshd 有沒有在跑、OpenSSH 版本，還有五個設定實際生效的值：能不能打登入密碼進來（PasswordAuthentication、KbdInteractiveAuthentication）、root 能不能直接登入（PermitRootLogin）、SSH 在哪個位址等連線（ListenAddress）、限定哪些帳號能登入（AllowUsers）。也會看 /etc/ssh/sshd_config 有沒有引入其他設定檔（例如 sshd_config.d 資料夾）。
-> 3. 金鑰：~/.ssh 裡每把私鑰的類型、指紋（辨認金鑰用的一小串字，不是金鑰內容），以及有沒有 passphrase（替私鑰檔再加的一道密碼）；authorized_keys（允許登入這台的公鑰清單）裡每把的類型和註解；有沒有 .bak 或看不出來源的金鑰。
-> 4. 防火牆有沒有開。
-> 5. 環境變數（程式啟動時帶著的設定值）和家目錄底下，有沒有放明文的密碼或 API 金鑰（讓程式呼叫某個服務用的一串鑰匙字串）。只列名稱和檔案路徑，不列值、不列內容。
-> 6. Tailscale（有裝的話）：這台的 Tailscale 位址（100.x.y.z），以及 SSH 是不是只在這個位址上等連線。
+> I will look at these six things:
+> 1. Which programs on this computer are waiting for others to connect (listening ports), and which address each one is bound to: 0.0.0.0 (accepts on every IPv4 address), 127.0.0.1 (only this computer itself can connect), or this computer's Tailscale address. What service each one is, and whether I can tell if it requires authentication.
+> 2. SSH: whether sshd, the program that accepts SSH connections, is running; the OpenSSH version; and the effective values of five settings: whether someone can get in by typing a login password (PasswordAuthentication, KbdInteractiveAuthentication), whether root can log in directly (PermitRootLogin), which address SSH waits for connections on (ListenAddress), and which accounts are allowed to log in (AllowUsers). I will also see whether /etc/ssh/sshd_config pulls in other settings files (for example, the sshd_config.d folder).
+> 3. Keys: for each private key in ~/.ssh, its type, its fingerprint (a short string that identifies a key; it is not the key itself), and whether it has a passphrase (an extra password on the private key file). For each key in authorized_keys (the list of public keys allowed to log in to this computer), its type and comment. And whether there are .bak files or keys whose origin is unclear.
+> 4. Whether the firewall is on.
+> 5. Whether environment variables (settings a program carries when it starts) or files under your home folder hold plaintext passwords or API keys (a string that lets a program call a service). I list names and file paths only, never values or contents.
+> 6. Tailscale (if it is installed): this computer's Tailscale address (100.x.y.z), and whether SSH waits for connections only on that address.
 >
-> 會用到的唯讀指令：ss 或 lsof（列出監聽的 port）、ssh -V（看版本）、sshd -T（看 SSH 實際生效的設定；如果需要 sudo，我會把指令給你，由你決定要不要自己跑）或讀 /etc/ssh/sshd_config 裡那幾行、ssh-keygen -l（看指紋）和 ssh-keygen -y 搭配空白 passphrase 的測試（輸出丟掉，只看成功或失敗）、ufw status 這類只看狀態的防火牆指令、tailscale ip -4 和 tailscale status。
+> The read-only commands I will use: ss or lsof (list listening ports), ssh -V (see the version), sshd -T (see SSH's effective settings; if it needs sudo, I will give you the command and you decide whether to run it yourself) or reading those lines in /etc/ssh/sshd_config, ssh-keygen -l (see fingerprints) and an ssh-keygen -y test with an empty passphrase (the output is thrown away; I only see success or failure), status-only firewall commands such as ufw status, and tailscale ip -4 and tailscale status.
 >
-> 需要 sudo（管理員權限）的步驟我不會跑，最後列給你。過程中如果有東西要你輸入密碼，那一步先跳過，別把密碼貼進對話。輸出我會先在這台電腦上過濾，對話裡只出現結論和名稱。
+> I will not run steps that need sudo (administrator rights). I will list them for you at the end. If anything asks you to type a password along the way, skip that step for now, and do not paste the password into the chat. I filter the output on this computer first, so only conclusions and names appear in the chat.
 >
-> 先問三件事：
-> - 這台是「手上這台」（你拿來連別台的）、「要連的那台」（被連的），還是兩種都是？兩台都想設的話，兩台要各跑一次。
-> - 〔如果還不知道〕這台是 Mac 還是 Linux？
-> - 可以開始嗎？
+> Three questions first:
+> - Is this computer "the device you hold" (the one you use to connect to others), "the computer you connect to" (the one being connected to), or both? If you want to set up both machines, run this once on each.
+> - [If not known yet] Is this computer a Mac or Linux?
+> - May I start?
 
 Then **wait**.
 
-- Start only after an explicit yes (「可以」, 「開始」, "yes", "go ahead").
+- Start only after an explicit yes ("yes", "start", "go ahead", or the same in the reader's language).
 - A question gets an answer, then the ask again. No answer or an unclear answer means do not run anything. In a headless run, stop here.
 - If the reader leaves out an item, skip it and record it as skipped at the reader's request.
 
 ## Step 1 — Run the six checks
 
-Open [references/checks.md](references/checks.md) now. Run checks 1 to 6, following the rules at the top of that file. Keep three running lists as you go: findings, 「不確定」 items, and `sudo` steps not run (with each exact command). Fix nothing, however small.
+Open [references/checks.md](references/checks.md) now. Run checks 1 to 6, following the rules at the top of that file. Keep three running lists as you go: findings, "Not sure" items, and `sudo` steps not run (with each exact command). Fix nothing, however small.
 
 ## Step 2 — Write the report
 
-Open [references/report-template.md](references/report-template.md) and follow it. It starts with a one-sentence conclusion. Then it lists what is 「不確定」 or was skipped, then the confirmed problems worst first, each with one suggested fix, its worst case and how to recover. Keep "not confirmed" separate from "confirmed problem": an unknown value goes under 「先確認」, not under problems. You do not apply any fix.
+Open [references/report-template.md](references/report-template.md) and follow it. It starts with a one-sentence conclusion. Then it lists what is "Not sure" or was skipped, then the confirmed problems worst first, each with one suggested fix, its worst case and how to recover. Keep "not confirmed" separate from "confirmed problem": an unknown value goes under "Check first", not under problems. You do not apply any fix.
 
 ## Step 3 — STOP 2: offer the guided setup, once
 
 **Right after the report is delivered**, in the same reply or the next one, ask exactly once:
 
-> 要不要我一步步帶你把手機和這台電腦連起來？（報告裡的其他修法，也可以挑一項，我一樣一步一步帶你做。）
+> Do you want me to walk you through connecting your phone to this computer, one step at a time? (You can also pick any other fix from the report, and I will walk you through it the same way, one step at a time.)
 
 Do not wait for the reader to name a fix before asking this. "Wait until the reader names it" only decides whether a fix is applied. It is not a gate before this question.
 
@@ -112,11 +112,11 @@ Work through the parts in this order, skipping those the reader does not need or
 | H–J | Other programs' listening addresses (setting and restart are separate yeses), secrets in environment variables, OpenSSH version and post-quantum key exchange (an OpenSSH update falls under the lock-out safeguards) | [references/other-fixes.md](references/other-fixes.md) |
 | Z | **Last of all, optional:** remove the `22/tcp` rules. SSH ends up only over Tailscale **only if** no other rule still allows it; check the rules first | [references/lockdown.md](references/lockdown.md) |
 
-The reader's general 「好」 to the guided setup is **not** a yes to any single change.
+The reader's general "OK" to the guided setup is **not** a yes to any single change.
 
 ## Lock-out safeguards
 
-These come **before** any change that can affect SSH access or the firewall, whether it is part of Step 4 or a fix the reader named: removing a line from `authorized_keys` (part B, "Tidying"), parts D, E, F, G and Z, and updating OpenSSH (part J1). They cannot be skipped with a general 「繼續」.
+These come **before** any change that can affect SSH access or the firewall, whether it is part of Step 4 or a fix the reader named: removing a line from `authorized_keys` (part B, "Tidying"), parts D, E, F, G and Z, and updating OpenSSH (part J1). They cannot be skipped with a general "continue".
 
 1. **A confirmed way back in.** Ask the reader to confirm one of these, in their own words:
    - they are sitting at this computer and can work on it directly, or
@@ -125,7 +125,7 @@ These come **before** any change that can affect SSH access or the firewall, whe
    If neither is confirmed, **do not make any SSH or firewall change.** Put the `authorized_keys` tidying, parts D, E, F, G and Z, and J1 on the "skipped: no way back in" list. Carry on only with parts that do not touch SSH or the firewall (A–C, H, I, and the J explanation). Do not offer a "go ahead anyway" option.
 2. **Key login proven first.** Before password login is turned off (part D), the reader opens a **second** connection and confirms that key login works. The original stays open. If it fails, stop part D.
 3. **Effective settings, not just the main file.** `sshd_config` can pull in other files with `Include`, and for each keyword the first value read is used. Before **every** edit (parts D, E and F, including when E or F is done alone), first read the effective value of each keyword being changed with `sshd -T` and have the reader confirm it. Then find which file actually holds the keyword, and back up **that file**. After the edit, read the effective values with `sshd -T` again. See [references/lockdown.md](references/lockdown.md), "Before every SSH settings edit".
-4. **Syntax first, then reread, then a new test.** After an edit, run `sshd -t`. Only if it shows no error, ask for a separate yes to have `sshd` reread its settings. Say: 「依你的系統，用服務管理指令讓 sshd 重讀設定；不確定指令是什麼，就先問我或查系統文件。」 Do not guess the command or the service name (it may be `ssh` or `sshd`; 先查再說). Afterwards, the reader tests with a **new** connection while the original stays open. If it fails, restore that file from its backup, using the original connection or at the computer, and reread again; each of those is its own yes.
+4. **Syntax first, then reread, then a new test.** After an edit, run `sshd -t`. Only if it shows no error, ask for a separate yes to have `sshd` reread its settings. Say: "Use your system's service-management command to have sshd reread its settings. If you are not sure which command, ask me first or check your system's documentation." Do not guess the command or the service name (it may be `ssh` or `sshd`: "Look it up first"). Afterwards, the reader tests with a **new** connection while the original stays open. If it fails, restore that file from its backup, using the original connection or at the computer, and reread again; each of those is its own yes.
 5. **Firewall: allow the SSH route before blocking anything.** On Linux with `ufw`, allow Tailscale's interface first and confirm the rule with `ufw status`. Only then set the default to deny incoming, and only then enable. Removing the `22/tcp` rules is always the very last step. It happens only after the reader has tested SSH over the Tailscale address in a second window, after the remaining rules have been checked, and only with a fresh explicit yes. Never claim "SSH only over Tailscale" unless the rules you see show it. Details: [references/lockdown.md](references/lockdown.md) part G and part Z.
 6. **One action, one yes.** Never fold several of these steps into one yes.
 
@@ -146,7 +146,7 @@ This applies to every action that changes something, whether the reader or you w
 - Never change anything during the check, and never run `sudo` during the check.
 - Never make a change without first explaining it (what, why, worst case, recovery) and receiving an explicit yes for that one change.
 - Never treat one yes as covering several changes, and never carry a yes forward.
-- Never make an SSH or firewall change without a confirmed way back in (safeguard 1). A general 「繼續」 does not count. This includes removing an `authorized_keys` line and updating OpenSSH.
+- Never make an SSH or firewall change without a confirmed way back in (safeguard 1). A general "continue" does not count. This includes removing an `authorized_keys` line and updating OpenSSH.
 - Never remove an `authorized_keys` line without a new-connection test afterwards, using a key that was not removed.
 - Never bundle changing a program's setting with restarting it, and never switch a firewall setting back without its own yes.
 - Never treat a phone key as done unless the reader has confirmed it has a passphrase.
@@ -167,9 +167,9 @@ This applies to every action that changes something, whether the reader or you w
 4. Tell the reader the full tutorial is at <https://indiehack.in/tutorials/ssh-tailscale>.
 5. End with the fixed subscribe line, linked:
 
-> 之後的教學 skill 會先放在 YouTube，想先拿到就訂閱 [indiehack in](https://www.youtube.com/@indiehackin?sub_confirmation=1)
+> Later tutorial skills appear on YouTube first. To get them first, subscribe to [indiehack in](https://www.youtube.com/@indiehackin?sub_confirmation=1) on YouTube.
 
-If the reader writes in English, give the tutorial link, and an invitation to subscribe to indiehack in on YouTube (<https://www.youtube.com/@indiehackin?sub_confirmation=1>), where new tutorial skills appear first.
+If the reader writes in another language, give both lines in that language. Keep both links exactly as they are.
 
 ## What this skill does not do
 
@@ -177,4 +177,4 @@ If the reader writes in English, give the tutorial link, and an invitation to su
 - It does not install software or run install scripts for the reader.
 - It does not scan or probe any machine, and makes no connection of its own.
 - It does not cover Windows, and it does not name or teach any phone SSH app.
-- It does not promise that a computer is safe. What it cannot confirm, it marks 「不確定」.
+- It does not promise that a computer is safe. What it cannot confirm, it marks "Not sure".

@@ -7,7 +7,7 @@ This file keeps four kinds of statement apart:
 3. **Inferences:** conclusions drawn from the official quotes. Each names the quote it rests on.
 4. **† implementations:** commands or command parts that no official quote here covers. The skill marks them †.
 
-Anything that is in none of these sections is written as 「先查再說」 or 「不確定」 in the skill.
+Anything that is in none of these sections is written as "Look it up first" or "Not sure" in the skill.
 
 File names in the "Where" column are relative to this skill folder.
 
@@ -108,8 +108,8 @@ These are how the skill works. They come from the tutorial's approach and from t
 - Before every SSH settings edit, read the effective value first. Back up the exact file that holds the keyword, and restore that file if needed.
 - After an edit: `sshd -t`, then a separate yes to reread, then a new-connection test. The reload command is never guessed.
 - `ufw`: allow `tailscale0` and confirm it before `default deny incoming` and `enable`. Deleting `22/tcp` comes last, with a rule check first.
-- `ListenAddress` is guided for Linux only. On a Mac it is 「不確定」.
-- A program on `0.0.0.0`: bind it to `127.0.0.1` if only this computer uses it, or to the Tailscale address if your own devices need it. How is 先查再說.
+- `ListenAddress` is guided for Linux only. On a Mac it is "Not sure".
+- A program on `0.0.0.0`: bind it to `127.0.0.1` if only this computer uses it, or to the Tailscale address if your own devices need it. How: "Look it up first".
 - Environment variables: names only. A secret the reader confirms gets moved out and replaced. Where to keep it is the reader's decision.
 
 ## 3. Inferences drawn from the quotes
@@ -133,16 +133,16 @@ These are how the skill works. They come from the tutorial's approach and from t
 |---|---|---|---|
 | `ss -ltnup` | checks.md 1; other-fixes.md H | `-l` and `-n` (ss(8) quotes) | `-t`, `-u` and `-p`, and the output columns |
 | `lsof -iTCP -sTCP:LISTEN` | checks.md 1; other-fixes.md H | none | the whole command and its output |
-| `ssh-keygen -y -P '' -f <私鑰檔> > /dev/null 2>&1` | checks.md 3 | `-y` (quote above) | `-P ''` and `-f` in this combination; the redirection |
-| `&& echo 成功 \|\| echo 失敗` | checks.md 3 | none | the success/failure reporting |
+| `ssh-keygen -y -P '' -f <private-key-file> > /dev/null 2>&1` | checks.md 3 | `-y` (quote above) | `-P ''` and `-f` in this combination; the redirection |
+| `&& echo success \|\| echo failure` | checks.md 3 | none | the success/failure reporting |
 | Output filters (`grep`, field cutting) | checks.md; lockdown.md | none | which fields are kept |
 | `ls -a ~/.ssh`, the `X`/`X.pub` heuristic | checks.md 3 | none | the classification by name |
 | `command -v …` | checks.md 4, 6 | none | — |
 | `awk 'BEGIN { for (k in ENVIRON) print k }'` | checks.md 5 | none | — |
 | `grep -rIilE … <paths>` | checks.md 5 | none | the pattern and the scope |
 | `ssh -V` | checks.md 2; other-fixes.md J | none | the version output |
-| `sudo cp … .backup-<日期>`, `cp ~/.ssh/authorized_keys …backup-<日期>` | lockdown.md; guided-setup.md B | none (backups are a process rule) | the exact form |
-| `cat <公鑰檔> >> ~/.ssh/authorized_keys` | guided-setup.md B9 | one key per line (sshd quote) | the append command |
+| `sudo cp … .backup-<date>`, `cp ~/.ssh/authorized_keys …backup-<date>` | lockdown.md; guided-setup.md B | none (backups are a process rule) | the exact form |
+| `cat <public-key-file> >> ~/.ssh/authorized_keys` | guided-setup.md B9 | one key per line (sshd quote) | the append command |
 
 ## 5. Not covered (left blank in the skill)
 

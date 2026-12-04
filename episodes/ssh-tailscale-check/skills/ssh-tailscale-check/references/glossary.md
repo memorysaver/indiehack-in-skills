@@ -1,39 +1,39 @@
-# 白話術語（glossary）
+# Plain-language terms (glossary)
 
-Opened from [../SKILL.md](../SKILL.md) whenever a term comes up for the first time. Use these explanations as written, or say the same thing more simply. If the reader writes English, translate the meaning without adding claims. How sources are sorted and mapped (official quotes, process rules, inferences and † implementations) is in [sources.md](sources.md).
+Opened from [../SKILL.md](../SKILL.md) whenever a term comes up for the first time. Use these explanations as written, or say the same thing more simply. Reply in the reader's language: translate the meaning without adding claims, and keep command names, file paths and keyword names exactly as they are. How sources are sorted and mapped (official quotes, process rules, inferences and † implementations) is in [sources.md](sources.md).
 
-| 術語 | 白話解釋 |
+| Term | Plain explanation |
 |---|---|
-| SSH | 讓你從另一台裝置登入這台電腦、在上面打指令。 |
-| sshd | 這台電腦上負責接 SSH 連線的程式。 |
-| OpenSSH | SSH 的軟體。用 `ssh -V` 可以看這台的版本。 |
-| 手上這台／要連的那台 | 你正在操作、拿來連別台的叫「手上這台」；被連的叫「要連的那台」。手機連電腦時，手機是手上這台，電腦是要連的那台。 |
-| 私鑰／公鑰 | 登入用的一對金鑰：私鑰留在手上這台當鑰匙，公鑰放在要連的那台當鎖。鎖只認對應的那把鑰匙。 |
-| 登入用的金鑰 | 就是上面那對私鑰和公鑰，用來證明「是你」。跟「金鑰交換」是兩回事。 |
-| 金鑰交換 | 連線一開始，兩邊商量出這一次連線加密用的鑰匙那一步。後量子講的是這一步，不是你登入用的金鑰。 |
-| 後量子 | 被認為可以抵抗量子電腦攻擊。OpenSSH 從 9.0 起預設提供後量子的金鑰交換。 |
-| passphrase | 替私鑰檔再加的一道密碼，私鑰的私密部分會用它加密。所以忘了 passphrase，這把私鑰就沒辦法用，只能建新的。 |
-| 登入密碼 | 登進要連的那台用的密碼。跟 passphrase 是兩回事：passphrase 是私鑰的，登入密碼是那台電腦帳號的。 |
-| 指紋（fingerprint） | 一小串用來辨認某把金鑰的字。看指紋不會洩漏金鑰內容。 |
-| authorized_keys | 要連的那台上，允許登入的公鑰清單，一行一把，在 ~/.ssh/authorized_keys。 |
-| ~/.ssh | 你家目錄底下放 SSH 金鑰和相關設定的資料夾。 |
-| root | 最高權限帳號。 |
-| sudo | 用管理員權限執行一個指令。改系統設定檔要管理員權限。它可能會要你輸入密碼；密碼只在你自己的終端機裡打，不要貼進對話。 |
-| port、監聽 | 程式在某個 port 上「監聽」，就是在那裡等別人連進來。 |
-| 0.0.0.0 | 綁在這個位址，就是這台電腦的每一個位址都接，連得到這台電腦的人就可能碰到它。 |
-| 127.0.0.1 | 只接受這台電腦自己連。 |
-| 環境變數 | 程式啟動時帶著的設定值。同一個帳號跑的程式，包括 AI agent，都可能讀得到。 |
-| API 金鑰 | 讓程式去用某個服務的一串鑰匙字串。跟 SSH 的金鑰是不同東西。 |
-| Tailscale | 把你自己的電腦和手機串成加密的私人網路（官方叫 tailnet），只有在這個私人網路裡的裝置能互相連。每台裝置會拿到一個 100.x.y.z 位址。 |
-| 100.x.y.z | Tailscale 給每台裝置的位址，來自 100.64.0.0/10 這一段。用 `tailscale ip -4` 可以查這台的。 |
-| CLI | 命令列工具，在打指令的視窗（終端機）裡用。手機上的 Tailscale 位址，請在 Tailscale app 裡看。 |
-| sshd_config | sshd 的設定檔，預設在 /etc/ssh/sshd_config。它可以用 Include 引入別的設定檔（例如 sshd_config.d 資料夾裡的檔）；同一個設定項目，先讀到的值算數。 |
-| PasswordAuthentication | 能不能用登入密碼登入。預設是 yes。 |
-| KbdInteractiveAuthentication | 另一種會跳出來要你打密碼的登入方式。預設是 yes。 |
-| PermitRootLogin | root 能不能直接登入。設成 no 就不准。 |
-| ListenAddress | SSH 在哪個位址等連線。預設是這台所有的位址。填這台的 Tailscale 位址，SSH 就只在私人網路上等連線（教學只寫了 Linux 的做法）。 |
-| AllowUsers | 只留哪些帳號能登入。沒設的話，所有帳號都能登入。 |
-| sshd -T／sshd -t | `sshd -T` 檢查設定並印出實際生效的設定；`sshd -t` 只檢查設定檔有沒有寫錯。改完設定，要讓 sshd 重讀設定才會生效。 |
-| 防火牆 | 擋掉從外面進來、沒被允許的連線。Linux 可以用 ufw（Ubuntu 預設的防火牆工具，預設是關的）；Mac 有系統的防火牆。 |
-| tailscale0 | Linux 上 Tailscale 的網路介面名稱，ufw 用它來放行從 Tailscale 進來的連線。 |
-| 把自己鎖在門外 | 改了設定之後，自己也連不進來。所以要保留一條回得來的路（人在電腦前面，或原本開著的連線不要關）、改之前先備份那個檔、改完開第二個連線測。 |
+| SSH | Lets you log in to this computer from another device and type commands on it. |
+| sshd | The program on this computer that accepts SSH connections. |
+| OpenSSH | The SSH software. `ssh -V` shows the version on this computer. |
+| The device you hold / the computer you connect to | The device you are using to connect to another one is "the device you hold". The one being connected to is "the computer you connect to". When a phone connects to a computer, the phone is the device you hold, and the computer is the computer you connect to. |
+| Private key / public key | A pair of keys for logging in. The private key stays on the device you hold, as the key. The public key goes on the computer you connect to, as the lock. The lock opens only for its matching key. |
+| The key you log in with | The private and public key pair above, used to prove "it is you". It is a different thing from "key exchange". |
+| Key exchange | The step at the start of a connection where the two sides work out the key used to encrypt this one connection. Post-quantum is about this step, not about the key you log in with. |
+| Post-quantum | Considered able to resist attacks from quantum computers. OpenSSH has offered post-quantum key exchange by default since 9.0. |
+| passphrase | An extra password on the private key file. The private part of the key is encrypted with it. So if you forget the passphrase, that private key cannot be used, and you have to make a new one. |
+| Login password | The password for logging in to the computer you connect to. It is a different thing from a passphrase: the passphrase belongs to the private key, and the login password belongs to the account on that computer. |
+| Fingerprint | A short string that identifies a key. Looking at a fingerprint does not reveal what is in the key. |
+| authorized_keys | On the computer you connect to, the list of public keys allowed to log in, one per line, in ~/.ssh/authorized_keys. |
+| ~/.ssh | The folder in your home folder that holds SSH keys and related settings. |
+| root | The account with the highest privileges. |
+| sudo | Runs one command with administrator rights. Changing system settings files needs administrator rights. It may ask you for a password. Type it only in your own terminal, and do not paste it into the chat. |
+| Port, listening | A program "listening" on a port is waiting there for others to connect. |
+| 0.0.0.0 | A program bound to this address accepts connections on every address of this computer, so anyone who can reach this computer may reach it. |
+| 127.0.0.1 | Accepts connections only from this computer itself. |
+| Environment variable | A setting a program carries when it starts. Programs run by the same account, AI agents included, may be able to read it. |
+| API key | A string that lets a program use a service. It is a different thing from an SSH key. |
+| Tailscale | Links your own computers and phones into an encrypted private network (Tailscale calls it a tailnet). Only devices on that private network can connect to each other. Each device gets a 100.x.y.z address. |
+| 100.x.y.z | The address Tailscale gives each device, from the 100.64.0.0/10 range. `tailscale ip -4` shows this computer's address. |
+| CLI | A command-line tool, used in a window where you type commands (a terminal). For the phone's Tailscale address, look in the Tailscale app. |
+| sshd_config | The settings file for sshd, /etc/ssh/sshd_config by default. It can pull in other settings files with Include (for example, files in the sshd_config.d folder). For the same setting, the first value read is the one that counts. |
+| PasswordAuthentication | Whether you can log in with a login password. The default is yes. |
+| KbdInteractiveAuthentication | Another way of logging in that pops up and asks you to type a password. The default is yes. |
+| PermitRootLogin | Whether root can log in directly. Set to no, root cannot. |
+| ListenAddress | Which address SSH waits for connections on. By default, all of this computer's addresses. Set it to this computer's Tailscale address, and SSH waits for connections only on the private network (the tutorial gives the Linux way only). |
+| AllowUsers | Which accounts are kept able to log in. If it is not set, every account can log in. |
+| sshd -T / sshd -t | `sshd -T` checks the settings and prints the settings actually in effect. `sshd -t` only checks the settings file for mistakes. After you change settings, sshd must reread them before they take effect. |
+| Firewall | Blocks incoming connections that are not allowed. On Linux you can use ufw (Ubuntu's default firewall tool, which is off by default). A Mac has its own system firewall. |
+| tailscale0 | The name of Tailscale's network interface on Linux. ufw uses it to allow connections that come in over Tailscale. |
+| Locking yourself out | After a settings change, you cannot get back in either. So keep a way back in (be at the computer, or keep the original connection open), back up the file before you change it, and test with a second connection afterwards. |
