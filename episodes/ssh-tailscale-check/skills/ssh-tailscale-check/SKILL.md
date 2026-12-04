@@ -33,7 +33,7 @@ Two layers decide who can use SSH to get into a computer. A Tailscale private ne
 | [references/lockdown.md](references/lockdown.md) | Step 4, parts D–G and Z | Turning off password login, ListenAddress, AllowUsers, the firewall, and (last) removing the ordinary-network SSH rule |
 | [references/other-fixes.md](references/other-fixes.md) | Step 4, parts H–J | Other programs' listening addresses, secrets in environment variables, the OpenSSH version and post-quantum key exchange |
 | [references/glossary.md](references/glossary.md) | Any time | Plain-language terms |
-| [references/sources.md](references/sources.md) | Any time | Each technical claim, with the official URL and the original wording |
+| [references/sources.md](references/sources.md) | Any time | How sources are sorted and mapped: official quotes, process rules, inferences and † implementations |
 
 ## Quick start
 

@@ -57,7 +57,8 @@ What you can do here:
    - **Scope:** which end (this computer's `ssh`, this computer's `sshd`, or the other machine), and which update method the system uses. The sources do not cover update methods, so this is 先查再說 from the system's own documentation. You do not pick one from memory.
    - **Risk:** an update that includes `sshd` may change or restart the SSH service. What exactly happens depends on the system and is not in the sources: say 「不確定」.
    - **A way back in:** lock-out safeguard 1 must be confirmed (at the computer, or an open connection that stays open).
-   - **Acceptance:** afterwards, `ssh -V` (†) shows the new version, and the reader opens a **new** SSH connection with the key, with the original still open.
+   - **Acceptance, for every scope:** the reader opens a **new** SSH connection with the key, with the original still open.
+   - **Version acceptance, by scope:** only if the update was this computer's `ssh` does `ssh -V` (†) confirm the new version. If the update was this computer's `sshd` or the other machine, how to confirm its version depends on the system: 先查再說, from the system's own documentation. If it cannot be confirmed, record the update as "not done". Do not make up a version command.
 
    The update itself is done by the reader with their system's own method, after its own yes. If the acceptance test fails, stop and work it out with the reader from the original connection or at the computer. Do not try fixes of your own.
 3. Do not invent other ways of checking which key exchange a connection used. Stick to the warning described above.

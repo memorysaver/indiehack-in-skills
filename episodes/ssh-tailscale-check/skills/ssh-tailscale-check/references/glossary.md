@@ -1,6 +1,6 @@
 # 白話術語（glossary）
 
-Opened from [../SKILL.md](../SKILL.md) whenever a term comes up for the first time. Use these explanations as written, or say the same thing more simply. If the reader writes English, translate the meaning without adding claims. The official wording behind each technical point is in [sources.md](sources.md).
+Opened from [../SKILL.md](../SKILL.md) whenever a term comes up for the first time. Use these explanations as written, or say the same thing more simply. If the reader writes English, translate the meaning without adding claims. How sources are sorted and mapped (official quotes, process rules, inferences and † implementations) is in [sources.md](sources.md).
 
 | 術語 | 白話解釋 |
 |---|---|
