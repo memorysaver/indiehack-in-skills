@@ -1,6 +1,6 @@
 # Guided setup, parts H–J: other programs, secrets, OpenSSH version
 
-Opened from [../SKILL.md](../SKILL.md) Step 4, only for fixes the reader named. Every **[同意點]** gets its own explanation and its own explicit yes. These parts do not touch SSH or the firewall, so they can go ahead even when parts D–G were skipped. They still come **before** part Z.
+Opened from [../SKILL.md](../SKILL.md) Step 4, only for fixes the reader named. Every **[同意點]** gets its own explanation and its own explicit yes. Parts H and I do not touch SSH or the firewall, so they can go ahead even when parts D–G were skipped. **Part J is different:** updating OpenSSH touches SSH, so the lock-out safeguards apply to it (see J). All of these still come **before** part Z.
 
 ## Part H — Other programs listening on `0.0.0.0`
 
@@ -11,8 +11,11 @@ Explain: a program bound to `0.0.0.0` accepts connections on any address of this
 
 How to change a program's listening address depends on that program, and the sources do not cover it. 先查再說: the reader checks that program's own documentation. Do not change it on your own.
 
-1. **[同意點 H1, one program at a time]** Only after the reader has found how that program sets its address: back up the file you will change (if any), change it, and restart that program only if the reader agrees as part of this step.
-2. Check with `ss -ltnup` or `lsof -iTCP -sTCP:LISTEN` (filtered, as in [checks.md](checks.md) check 1) that the program now shows the new address.
+Work on one program at a time. Changing the setting and restarting the program are **two separate consent points**.
+
+1. **[同意點 H1] Change the setting.** Only after the reader has found how that program sets its address. As a precaution for this edit, back up the file you will change, if there is one. Then change only the address. Do not restart anything in this step.
+2. **[同意點 H2] Restart that program, if it needs a restart to use the new setting.** Whether it does, and how to restart it, depends on the program: 先查再說, from its own documentation. Explain what the restart affects, then wait for its own yes. If the reader says no, the new setting may not be in use yet; say so.
+3. Check with `ss -ltnup` or `lsof -iTCP -sTCP:LISTEN` (filtered, as in [checks.md](checks.md) check 1) that the program now shows the new address.
 
 Worst case: devices that used it can no longer reach it. Recovery: put the old setting back.
 
@@ -50,7 +53,13 @@ What the OpenSSH post-quantum page says (only this; do not add to it):
 What you can do here:
 
 1. `ssh -V` shows the version of `ssh` on this computer (†). Compare it with the versions above. The other end of each connection matters too, so the reader should keep **both ends** updated.
-2. How to update OpenSSH depends on the system, and the sources do not cover it: 先查再說. Any update is **[同意點 J1]**, done by the reader with their system's own method.
+2. **Updating OpenSSH touches SSH,** so it is not covered by the "does not touch SSH" exception above. Before **[同意點 J1]**, all of these must be settled; if any of them cannot be, leave the update blank and record it as "not done":
+   - **Scope:** which end (this computer's `ssh`, this computer's `sshd`, or the other machine), and which update method the system uses. The sources do not cover update methods, so this is 先查再說 from the system's own documentation. You do not pick one from memory.
+   - **Risk:** an update that includes `sshd` may change or restart the SSH service. What exactly happens depends on the system and is not in the sources: say 「不確定」.
+   - **A way back in:** lock-out safeguard 1 must be confirmed (at the computer, or an open connection that stays open).
+   - **Acceptance:** afterwards, `ssh -V` (†) shows the new version, and the reader opens a **new** SSH connection with the key, with the original still open.
+
+   The update itself is done by the reader with their system's own method, after its own yes. If the acceptance test fails, stop and work it out with the reader from the original connection or at the computer. Do not try fixes of your own.
 3. Do not invent other ways of checking which key exchange a connection used. Stick to the warning described above.
 
 Back to [lockdown.md](lockdown.md) part Z (if the reader wants it), or to SKILL.md Step 5.

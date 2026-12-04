@@ -17,7 +17,7 @@ If check 6 already found this computer's address with `tailscale ip -4`, skip A1
 3. Check (read-only): `tailscale ip -4` prints this computer's 100.x.y.z address. If there is no `tailscale` command, 先查再說. On a Mac in particular, the reader can read the address in the Tailscale app.
 4. **[同意點 A3] Install Tailscale on the device you hold** (the phone, or another computer), from tailscale.com.
 5. **[同意點 A4] Log in on that device with the same account.**
-6. Check: the reader confirms that device shows a 100.x.y.z address. iOS and Android have no Tailscale command line, so the reader looks in the Tailscale app. You may run `tailscale status`, which gets the status of the connections to other Tailscale devices, but only to tell the reader whether it ran. Do not paste other devices' names or addresses, and do not read conclusions into it.
+6. Check: the reader confirms that device shows a 100.x.y.z address. On a phone, the reader looks in the Tailscale app (this skill's process rule; it uses no phone command line). You may run `tailscale status`, which gets the status of the connections to other Tailscale devices, but only to tell the reader whether it ran. Do not paste other devices' names or addresses, and do not read conclusions into it.
 
 ## Part B — Keys: one per device, with a passphrase
 
@@ -46,7 +46,7 @@ The reader runs these on that computer (it may be this one, if this computer is 
 
    - `ssh-copy-id` logs in to the other machine, normally with its login password, so password login must still be on at that point. The reader runs it and types the login password in their own terminal.
    - `-i` means "use only the key(s) in this file". Point it at the `.pub` file.
-   - Worst case: the wrong key is installed. Undo: remove that line from `authorized_keys` (step 7, its own yes).
+   - Worst case: the wrong key is installed. Undo: remove that line from `authorized_keys` (see "Tidying `authorized_keys`" below: its safeguards and its own yes).
 4. **[同意點 B3, only if the report found a key without a passphrase] Add a passphrase:** `ssh-keygen -p`. It asks for the private key file, the old passphrase, and the new one twice. The reader types them in their own terminal.
    - Worst case: the private part of the key is encrypted with the passphrase, so if it is forgotten, that key cannot be used. Undo: make a new key and put its public key on the machines again.
 5. **[同意點 B4, Mac, optional] Let the keychain remember the passphrase:**
@@ -60,14 +60,15 @@ The reader runs these on that computer (it may be this one, if this computer is 
 ### B, when the device you hold is a phone
 
 1. **[同意點 B5] An SSH app on the phone.** Say exactly this: the phone needs an app that can make SSH connections, and the tutorial does not name one. The reader chooses and installs it. Do not name an app.
-2. **[同意點 B6] Create the phone's own key in that app,** following the app's own instructions, with a passphrase if the app offers one. Do not describe the app's screens.
-3. **[同意點 B7] Get the phone's public key onto this computer.** Whether the app can do this itself, the sources do not say. Otherwise the reader moves **only the public key** to this computer by a way of their choosing, saves it as a file, and tells you the path. Never the private key.
-4. Before anything is added, the reader must confirm the file:
+2. **Before creating the key: can the app protect it with a passphrase?** The private key must have a passphrase. Do not name an app or describe its screens. Ask the reader to check **that app's own documentation** and confirm that it can set a passphrase on the private key it creates. If the reader cannot confirm this, **stop the phone key steps here** (B6–B9). Record "phone key: not done (passphrase not confirmed)" on the skipped list, and do not say the key setup is finished.
+3. **[同意點 B6] Create the phone's own key in that app, with a passphrase,** following the app's own instructions. The reader types the passphrase only in the app. Afterwards, the reader confirms that the passphrase was set. If they cannot, treat it as in step 2: stop and record it as not done.
+4. **[同意點 B7] Get the phone's public key onto this computer.** Whether the app can do this itself, the sources do not say. Otherwise the reader moves **only the public key** to this computer by a way of their choosing, saves it as a file, and tells you the path. Never the private key.
+5. Before anything is added, the reader must confirm the file:
    - The reader opens the file themselves (not in the chat). They confirm it holds exactly one key, the public key they copied from the app, and nothing else.
    - `ssh-keygen -l -f <公鑰檔>` shows the fingerprint of a public key file. If the app shows a fingerprint, the reader compares the two.
    - These steps do not prove anything by themselves. If the reader cannot confirm the file, **stop**: add nothing.
    - **[同意點 B8, only if the reader finds a private key was copied]** The reader deletes that copy themselves. You do not delete files.
-5. **[同意點 B9] Add the phone's public key to `~/.ssh/authorized_keys` on this computer.** Do this before password login is turned off.
+6. **[同意點 B9] Add the phone's public key to `~/.ssh/authorized_keys` on this computer.** Do this before password login is turned off.
    - As part of this step, back up `authorized_keys` if it exists, for example `cp ~/.ssh/authorized_keys ~/.ssh/authorized_keys.backup-<日期>` (†).
    - Append, never replace: `cat <公鑰檔> >> ~/.ssh/authorized_keys` (†; `>>` appends, `>` would replace the whole file).
    - If `~/.ssh` or `authorized_keys` does not exist yet, creating it is part of this change; say so. File permissions are not covered by the sources. Do not run `chmod` or `chown`. If key login fails later, permissions are one thing the reader may check (「不確定」).
@@ -75,8 +76,13 @@ The reader runs these on that computer (it may be this one, if this computer is 
 
 ### Tidying `authorized_keys` (only if the reader names it)
 
-6. Show each line as type and comment only (check 3). The reader says which keys they no longer use.
-7. **[同意點 B10] Remove one line.** Back up the file first, as part of this step. Remove only the line the reader picked, then show type and comment of what remains. **Each line removed is its own yes.**
+Removing a key can lock the reader out, so the lock-out safeguards in [../SKILL.md](../SKILL.md) apply here too.
+
+1. **A confirmed way back in first (safeguard 1).** The reader confirms that they are at this computer, or that another connection is already open and stays open. If neither is confirmed, skip tidying entirely and record it as "skipped: no way back in".
+2. **Keep a working key.** Before removing anything, the reader names the key they will use to test afterwards. It must not be a key that is about to be removed.
+3. Show each line as type and comment only (check 3). The reader says which keys they no longer use.
+4. **[同意點 B10] Remove one line.** Back up the file first, as part of this step (for example `cp ~/.ssh/authorized_keys ~/.ssh/authorized_keys.backup-<日期>`, †). Remove only the line the reader picked, then show the type and comment of what remains. **Each line removed is its own yes.**
+5. **Acceptance:** after each removal, the reader opens a **new** connection and logs in with the key named in step 2, with the original still open. If it fails, **[同意點 B11]** restore the backup (its own yes), and test again.
    - Worst case: a device that still needed that key can no longer log in. Undo: restore the backup.
 
 ## Part C — Test key login over a second connection
@@ -85,4 +91,4 @@ The reader runs these on that computer (it may be this one, if this computer is 
 2. The reader opens a **second** connection to `<帳號>@<100.x.y.z>` and logs in with the key: from the other computer (`ssh <帳號>@<100.x.y.z>`), or from the phone app. This is the reader's own connection. You make no connection.
 3. Ask: did key login succeed? If it did not, stop here. Do not go on to part D. Go back over part B (which key, which file it was added to, and permissions as 「不確定」).
 
-Next: [lockdown.md](lockdown.md), which is also not loaded on its own. The lock-out safeguards in [../SKILL.md](../SKILL.md) apply from part D on.
+Next: [lockdown.md](lockdown.md), which is also not loaded on its own. The lock-out safeguards in [../SKILL.md](../SKILL.md) apply to every SSH or firewall change: tidying `authorized_keys` (above), parts D–G and Z, and updating OpenSSH (other-fixes.md J1).

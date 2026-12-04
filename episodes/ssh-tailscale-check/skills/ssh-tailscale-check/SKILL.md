@@ -16,7 +16,7 @@ Two layers decide who can use SSH to get into a computer. A Tailscale private ne
 - **Never show secrets.** Do not print private key contents, tokens, passwords, environment-variable values or full configuration files or file contents. Key types, fingerprints, file paths and names are fine. Filter every command's output on the machine, in the same command line. Report conclusions and names, not full command output.
 - **No new connections during the check.** Do not `ssh` anywhere, log in to anything, or probe a service. Do not open the Tailscale admin console. Firewall and Tailscale: status commands only.
 - **Not sure means 「不確定」.** Do not fill a gap with a default, a version, a service name or a platform behaviour you remember. Where the files say 「先查再說」, check on this machine first, read-only; if it is still unclear, ask the reader.
-- **Only what the sources support.** Every technical claim in this skill maps to an official quote in [references/sources.md](references/sources.md). Commands marked **†** are implementation choices the sources do not cover. Use them only as written, check locally that the output holds only the fields named, and never base a safety conclusion on a † result alone. If it is unclear, write 「不確定」.
+- **Only what the sources support.** [references/sources.md](references/sources.md) keeps four things apart: verbatim official quotes, this skill's own process rules (such as testing over a second connection), inferences drawn from the quotes, and † implementations. Not every line in this skill is an official quote. Commands marked **†** are implementation choices the sources do not cover. Use them only as written, check locally that the output holds only the fields named, and never base a safety conclusion on a † result alone. If it is unclear, write 「不確定」.
 - **Scope:** a Tailscale private network plus OpenSSH public keys, on Mac and Linux. Do not recommend or name any phone SSH app.
 - **Passwords and passphrases stay out of the chat.** The reader types them only in their own terminal or app.
 - **Privacy in the report.** If the reader wants to share the report, remind them to hide real host names, addresses, account names and key names first. Placeholders such as 100.x.y.z, `<帳號>` and `<要連的那台>` are fine.
@@ -103,35 +103,35 @@ Work through the parts in this order, skipping those the reader does not need or
 | Part | What | File |
 |---|---|---|
 | A | Tailscale on both devices, same account | [references/guided-setup.md](references/guided-setup.md) |
-| B | SSH keys: one key per device, passphrase, public key onto the computer (from another computer with `ssh-copy-id`, or from a phone) | [references/guided-setup.md](references/guided-setup.md) |
+| B | SSH keys: one key per device, passphrase (a phone app must be able to set one, or the phone key steps stop), public key onto the computer (from another computer with `ssh-copy-id`, or from a phone); tidying `authorized_keys` (lock-out safeguards apply) | [references/guided-setup.md](references/guided-setup.md) |
 | C | Test key login over a second connection, original one kept open | [references/guided-setup.md](references/guided-setup.md) |
 | D | Turn off password login (three keywords), then `sshd -t`, then reread | [references/lockdown.md](references/lockdown.md) |
 | E | `ListenAddress` on the Tailscale address (Linux, optional tightening) | [references/lockdown.md](references/lockdown.md) |
 | F | `AllowUsers` (optional tightening) | [references/lockdown.md](references/lockdown.md) |
 | G | Firewall: Linux `ufw` (allow Tailscale first), or the Mac firewall | [references/lockdown.md](references/lockdown.md) |
-| H–J | Other programs' listening addresses, secrets in environment variables, OpenSSH version and post-quantum key exchange | [references/other-fixes.md](references/other-fixes.md) |
-| Z | **Last of all, optional:** remove the `22/tcp` rule so SSH works only over Tailscale | [references/lockdown.md](references/lockdown.md) |
+| H–J | Other programs' listening addresses (setting and restart are separate yeses), secrets in environment variables, OpenSSH version and post-quantum key exchange (an OpenSSH update falls under the lock-out safeguards) | [references/other-fixes.md](references/other-fixes.md) |
+| Z | **Last of all, optional:** remove the `22/tcp` rules. SSH ends up only over Tailscale **only if** no other rule still allows it; check the rules first | [references/lockdown.md](references/lockdown.md) |
 
 The reader's general 「好」 to the guided setup is **not** a yes to any single change.
 
 ## Lock-out safeguards
 
-These come **before** any change to the SSH settings or the firewall (parts D, E, F, G, Z), whether the change is part of Step 4 or a fix the reader named. They cannot be skipped with a general 「繼續」.
+These come **before** any change that can affect SSH access or the firewall, whether it is part of Step 4 or a fix the reader named: removing a line from `authorized_keys` (part B, "Tidying"), parts D, E, F, G and Z, and updating OpenSSH (part J1). They cannot be skipped with a general 「繼續」.
 
 1. **A confirmed way back in.** Ask the reader to confirm one of these, in their own words:
    - they are sitting at this computer and can work on it directly, or
    - they have another connection to this computer that is already open and that they will keep open until the end.
 
-   If neither is confirmed, **do not make any SSH or firewall change.** Put parts D, E, F, G and Z on the "skipped: no way back in" list, and carry on only with parts that do not touch SSH or the firewall. Do not offer a "go ahead anyway" option.
+   If neither is confirmed, **do not make any SSH or firewall change.** Put the `authorized_keys` tidying, parts D, E, F, G and Z, and J1 on the "skipped: no way back in" list. Carry on only with parts that do not touch SSH or the firewall (A–C, H, I, and the J explanation). Do not offer a "go ahead anyway" option.
 2. **Key login proven first.** Before password login is turned off (part D), the reader opens a **second** connection and confirms that key login works. The original stays open. If it fails, stop part D.
-3. **Effective settings, not just the main file.** `sshd_config` can pull in other files with `Include`, and for each keyword the first value read is used. Before every edit, find which file actually holds the keyword, and back up **that file**. After the edit, read the effective values with `sshd -T`. See [references/lockdown.md](references/lockdown.md), "Which file to edit".
+3. **Effective settings, not just the main file.** `sshd_config` can pull in other files with `Include`, and for each keyword the first value read is used. Before **every** edit (parts D, E and F, including when E or F is done alone), first read the effective value of each keyword being changed with `sshd -T` and have the reader confirm it. Then find which file actually holds the keyword, and back up **that file**. After the edit, read the effective values with `sshd -T` again. See [references/lockdown.md](references/lockdown.md), "Before every SSH settings edit".
 4. **Syntax first, then reread, then a new test.** After an edit, run `sshd -t`. Only if it shows no error, ask for a separate yes to have `sshd` reread its settings. Say: 「依你的系統，用服務管理指令讓 sshd 重讀設定；不確定指令是什麼，就先問我或查系統文件。」 Do not guess the command or the service name (it may be `ssh` or `sshd`; 先查再說). Afterwards, the reader tests with a **new** connection while the original stays open. If it fails, restore that file from its backup, using the original connection or at the computer, and reread again; each of those is its own yes.
-5. **Firewall: allow the SSH route before blocking anything.** On Linux with `ufw`, allow Tailscale's interface first and confirm the rule with `ufw status`. Only then set the default to deny incoming, and only then enable. Removing the `22/tcp` rule is always the very last step. It happens only after the reader has tested SSH over the Tailscale address in a second window, and only with a fresh explicit yes. Details: [references/lockdown.md](references/lockdown.md) part G and part Z.
+5. **Firewall: allow the SSH route before blocking anything.** On Linux with `ufw`, allow Tailscale's interface first and confirm the rule with `ufw status`. Only then set the default to deny incoming, and only then enable. Removing the `22/tcp` rules is always the very last step. It happens only after the reader has tested SSH over the Tailscale address in a second window, after the remaining rules have been checked, and only with a fresh explicit yes. Never claim "SSH only over Tailscale" unless the rules you see show it. Details: [references/lockdown.md](references/lockdown.md) part G and part Z.
 6. **One action, one yes.** Never fold several of these steps into one yes.
 
 ## How to ask before any change
 
-This applies to every action that changes something, whether the reader or you will carry it out. That covers: installing an app or program, logging in to Tailscale, creating a key, adding or changing a passphrase, storing a passphrase in the Mac keychain, `ssh-copy-id`, adding or removing a line in `authorized_keys`, deleting any file, backing up or editing any SSH settings file, having `sshd` reread its settings, every firewall command, changing a program's listening address, moving or rotating a secret, and restarting the computer.
+This applies to every action that changes something, whether the reader or you will carry it out. That covers: installing an app or program, logging in to Tailscale, creating a key, adding or changing a passphrase, storing a passphrase in the Mac keychain, `ssh-copy-id`, adding or removing a line in `authorized_keys`, deleting any file, backing up or editing any SSH settings file, having `sshd` reread its settings, every firewall command (and every switch back of a firewall setting), changing a program's listening address, restarting that program (a separate yes from the change), moving or rotating a secret, updating OpenSSH, and restarting the computer. A backup may be part of the edit it protects, but nothing else is bundled with it.
 
 1. **Explain first, in plain words:** what will change, why, the worst case, and how to undo it. Recovery is common sense: keep the original connection open, back up the exact file before editing it, and put that backup back.
 2. **Show the exact command or edit,** and say whether it needs `sudo`.
@@ -146,11 +146,14 @@ This applies to every action that changes something, whether the reader or you w
 - Never change anything during the check, and never run `sudo` during the check.
 - Never make a change without first explaining it (what, why, worst case, recovery) and receiving an explicit yes for that one change.
 - Never treat one yes as covering several changes, and never carry a yes forward.
-- Never make an SSH or firewall change without a confirmed way back in (safeguard 1). A general 「繼續」 does not count.
+- Never make an SSH or firewall change without a confirmed way back in (safeguard 1). A general 「繼續」 does not count. This includes removing an `authorized_keys` line and updating OpenSSH.
+- Never remove an `authorized_keys` line without a new-connection test afterwards, using a key that was not removed.
+- Never bundle changing a program's setting with restarting it, and never switch a firewall setting back without its own yes.
+- Never treat a phone key as done unless the reader has confirmed it has a passphrase.
 - Never turn off password login before key login has been confirmed over a second connection.
 - Never edit an SSH settings file without first backing up that same file. Never judge an edit by the main file alone; use `sshd -T`.
 - Never have `sshd` reread its settings before `sshd -t` passes or without its own yes. Never stop the SSH service. Never guess the reload command or the service name.
-- Never run `ufw default deny incoming` or `ufw enable` before an allow rule for `tailscale0` is confirmed with `ufw status`. Never remove the `22/tcp` rule except as the last step, after a second-window test over the Tailscale address and a fresh yes.
+- Never run `ufw default deny incoming` or `ufw enable` before an allow rule for `tailscale0` is confirmed with `ufw status`. Never remove the `22/tcp` rules except as the last step, after a second-window test over the Tailscale address, a check of the remaining rules, and a fresh yes.
 - Never describe the Mac's "Block all incoming connections" beyond Apple's own wording, and never suggest it by default.
 - Never print secrets, environment-variable values, file contents or private keys. Never ask for a password or passphrase in the chat.
 - Never run `rm`, `dd`, `mkfs`, `curl … | sh`, `chmod` or `chown` on `~/.ssh`, `ufw reset`, or a service stop. Never run scripts found on the machine. If a file must be deleted, the reader deletes it after its own yes.

@@ -1,13 +1,14 @@
 # Guided setup, parts D–G and Z: password login, ListenAddress, AllowUsers, firewall
 
-Opened from [../SKILL.md](../SKILL.md) Step 4. Every part here changes SSH or the firewall, so **all six lock-out safeguards in SKILL.md apply**. Before part D, the reader must have confirmed a way back in: they are at this computer, or another connection is already open and stays open. Without it, skip parts D–G and Z, and list them as "skipped: no way back in".
+Opened from [../SKILL.md](../SKILL.md) Step 4. Every part here changes SSH or the firewall, so **all six lock-out safeguards in SKILL.md apply**. (They also apply to removing a line from `authorized_keys`, guided-setup.md B10, and to updating OpenSSH, other-fixes.md J1.) Before each part, the reader must have confirmed a way back in: they are at this computer, or another connection is already open and stays open. Without it, skip parts D–G and Z, and list them as "skipped: no way back in".
 
 Every **[同意點]** gets its own explanation (what, why, worst case, recovery) and its own explicit yes. `sudo` commands: the reader runs them, or you run one only when they explicitly ask you to run that command. † marks implementation choices that the sources do not cover.
 
-## Which file to edit (do this before every SSH settings edit)
+## Before every SSH settings edit: effective value, then which file
 
-`sshd_config` can pull in other files with `Include`. For each keyword, the first value read is the one used. So the line to change may not be in `/etc/ssh/sshd_config`.
+This shared procedure runs before **every** edit in parts D, E and F, even when a part is done on its own (for example, part E without part D). `sshd_config` can pull in other files with `Include`, and for each keyword the first value read is the one used. So the line to change may not be in `/etc/ssh/sshd_config`.
 
+0. **[同意點] Read the effective value of each keyword this edit will change:** `sudo sshd -T`, filtered to those keywords only (the filter is †). `sudo` means the reader runs it, or you run it only when they explicitly ask you to run that command. Show the reader the value(s) and have them confirm, in their own words, what they see and what they want it changed to. If the effective value cannot be read, say 「不確定」 and do not edit.
 1. **[同意點] Read where the keyword is set.** Reading files under `/etc/ssh/` may need `sudo`.
    - In `/etc/ssh/sshd_config`, find `Include` lines. Files without an absolute path are in `/etc/ssh`, and wildcards are expanded in lexical order. List the files they name (paths only).
    - In the main file and every included file, find non-comment lines with the keyword. Show **path, keyword and value only** (†).
@@ -16,7 +17,7 @@ Every **[同意點]** gets its own explanation (what, why, worst case, recovery)
    - If the keyword is set somewhere with the wrong value, the target is **each file** that sets it outside a `Match` block. Change the existing line; do not add a second copy. Edit one file per yes.
    - If the keyword is set nowhere, the target is `/etc/ssh/sshd_config`: add one line, **before** any `Match` line.
    - If a value sits inside a `Match` block, or anything is unclear, say 「不確定」 and ask the reader before editing.
-3. **Back up the target file itself** as part of that file's agreed edit. For example: `sudo cp <該檔> /etc/ssh/<該檔名>.backup-<日期>`. Make sure the backup's name does **not** match any `Include` wildcard, so that it is never read as settings. If you are not sure, ask the reader. Recovery always means copying **that** backup back over **that** file.
+3. **Back up the target file itself** as part of that file's agreed edit. For example (†): `sudo cp <該檔> /etc/ssh/<該檔名>.backup-<日期>`. Make sure the backup's name does **not** match any `Include` wildcard, so that it is never read as settings. If you are not sure, ask the reader. Recovery always means copying **that** backup back over **that** file.
 
 ## Part D — Turn off password login
 
@@ -32,11 +33,11 @@ PermitRootLogin no
 
 `PasswordAuthentication` controls password authentication, and `KbdInteractiveAuthentication` controls keyboard-interactive authentication. Both default to yes. `PermitRootLogin no` means root is not allowed to log in.
 
-1. **[同意點 D1] Read the current effective values:** `sudo sshd -T`, filtered to the three keywords (the filter is †).
-2. Run "Which file to edit" for these three keywords.
+1. **[同意點 D1]** Run "Before every SSH settings edit" step 0 for the three keywords: read their effective values and have the reader confirm them.
+2. Run steps 1–3 of that procedure for these three keywords.
 3. **[同意點 D2] For one target file: back it up and edit it.** List exactly which lines in that file will change. Repeat D2 for the next file, with a new yes.
 4. **[同意點 D3] Syntax check:** `sudo sshd -t`. If it reports an error, stop. Offer to restore the backup(s), each as its own yes.
-5. **[同意點 D4] Acceptance check:** `sudo sshd -T`, filtered. It must show `passwordauthentication no`, `kbdinteractiveauthentication no` and `permitrootlogin no`. If any other value shows, do not reread yet; go back to "Which file to edit".
+5. **[同意點 D4] Acceptance check:** `sudo sshd -T`, filtered. It must show `passwordauthentication no`, `kbdinteractiveauthentication no` and `permitrootlogin no`. If any other value shows, do not reread yet; go back to "Before every SSH settings edit".
 6. **[同意點 D5] Have sshd reread its settings.** Say: 「依你的系統，用服務管理指令讓 sshd 重讀設定；不確定指令是什麼，就先問我或查系統文件。」 Do not guess the command or the service name. `sshd` rereads its configuration file when it receives SIGHUP; which system command does that here is 先查再說. Never stop the service.
 7. The reader opens a **new** connection and logs in with the key, with the original still open. If it fails: from the original connection, or at the computer, restore the backup(s) (own yes), run `sshd -t` (own yes), and reread (own yes).
 
@@ -50,7 +51,7 @@ Explain: `ListenAddress` sets the local addresses `sshd` listens on. By default 
 
 **Before starting:** safeguard 1. Tailscale must be running, and `tailscale ip -4` must print this computer's address (read-only). The reader confirms that this is the address to use. The sources do not say what `sshd` does if that address is not available (for example, if Tailscale is not up). Do not claim an outcome; check first and test afterwards.
 
-1. Run "Which file to edit" for `ListenAddress`.
+1. Run "Before every SSH settings edit" for `ListenAddress`: step 0 (read its effective value with `sudo sshd -T`, reader confirms), then steps 1–3.
 2. **[同意點 E1] Back up and edit one target file:** `ListenAddress <100.x.y.z>` (the confirmed address). Remove or change other `ListenAddress` lines only as listed and agreed in this step.
 3. **[同意點 E2]** `sudo sshd -t`. On error, stop and offer a restore.
 4. **[同意點 E3] Acceptance check:** `sudo sshd -T`, filtered to `listenaddress`. It must show the confirmed Tailscale address and no other address. The exact display format (for example, whether a port is shown with it) is not in the sources. If unsure, show the reader just the `listenaddress` lines.
@@ -65,7 +66,7 @@ Worst case: SSH not reachable the way the reader expects. Recovery: the original
 Explain: if `AllowUsers` is set, login is allowed only for user names that match it. By default, all users may log in.
 
 1. The reader states the account they log in with. Do not guess it.
-2. Run "Which file to edit" for `AllowUsers`.
+2. Run "Before every SSH settings edit" for `AllowUsers`: step 0 (read its effective value with `sudo sshd -T`, reader confirms), then steps 1–3.
 3. **[同意點 F1] Back up and edit one target file:** `AllowUsers <帳號>`.
 4. **[同意點 F2]** `sudo sshd -t`.
 5. **[同意點 F3] Acceptance check:** `sudo sshd -T`, filtered to `allowusers`. It must show exactly the account(s) the reader confirmed.
@@ -98,25 +99,27 @@ For `nft` or `iptables`, the sources give no commands: do not guide changes ther
 
 1. Explain the Apple settings in Apple's own words. "Turn on Firewall" turns the firewall on. The option "Block all incoming connections" is described by Apple as "Prevent incoming connections to nonessential services and apps." Whether SSH counts as nonessential, the sources do not say. Turning on the Mac firewall is **not** the same as "only Tailscale can come in".
 2. **[同意點 G9] Turn on the firewall.** The reader does it, following Apple's own page (https://support.apple.com/guide/mac-help/block-connections-to-your-mac-with-a-firewall-mh34041/mac). Where the setting sits may differ between macOS versions, so go by that page and do not describe the screens. Afterwards, the reader tests SSH from a second connection.
-3. Do not suggest "Block all incoming connections" by default. If the reader wants it anyway, it is a separate **[同意點 G10]**, after safeguard 1. Remind them first that it might affect SSH, then have them test SSH from a second connection, and switch it back off if SSH stops working.
+3. Do not suggest "Block all incoming connections" by default. If the reader wants it anyway, it is a separate **[同意點 G10]**, after safeguard 1. Remind them first that it might affect SSH, then have them test SSH from a second connection, with the original still open.
+4. **[同意點 G11] If SSH stops working after G10:** propose putting back exactly one value: "Block all incoming connections" off again, with the firewall itself left on as in G9. Explain what will change, then wait for an explicit yes. The reader does it, from the original connection or at the computer, following Apple's page. Then they test SSH from a new connection.
 
 ## Part Z — Last of all: SSH only over Tailscale (Linux `ufw`, optional)
 
-Tailscale's guide to securing a Linux server shows a final step. It deletes every `22/tcp` rule, which removes the ability to SSH over regular connections, so that only the `tailscale0` rule remains and SSH can happen only over Tailscale.
+Tailscale's guide to securing a Linux server shows a final step. In **its example**, the rules were cleaned up so that, after every `22/tcp` rule was deleted, only the "Anywhere on tailscale0" rule remained, and so SSH could happen only over Tailscale. That result holds on this computer **only if** its rules match that example. If any other remaining rule still lets SSH in, deleting `22/tcp` does not make SSH Tailscale-only. So check first, and describe the effect conditionally.
 
 Do this **only** if all of these are true:
 
 - every other change the reader wanted is finished;
 - `sudo ufw status verbose` shows `22/tcp` rules and the `tailscale0` rule;
+- **rule check:** list every rule from `sudo ufw status verbose` (rules only, †). Compare with Tailscale's example: apart from the `22/tcp` rules and the `tailscale0` rule, is there any rule whose effect on SSH you cannot tell? If so, write 「不確定」 and tell the reader that deleting `22/tcp` may **not** leave SSH reachable only over Tailscale. The reader may still choose Z, but you make no "Tailscale-only" claim, and you do not add more delete commands of your own;
 - after part G, the reader has logged in over SSH **to the Tailscale address from a second connection**;
 - safeguard 1 still holds (they are at the computer, or the original connection is open);
 - the reader gives a **fresh, explicit yes** to this step after hearing the worst case.
 
 1. **[同意點 Z1]** Preview: `sudo ufw --dry-run delete 22/tcp` (written as in Tailscale's guide). If it reports an error, stop; do not rewrite the command yourself.
 2. **[同意點 Z2]** `sudo ufw delete 22/tcp`.
-3. **[同意點 Z3]** `sudo ufw status verbose`: only the `tailscale0` rule should remain for SSH.
+3. **[同意點 Z3]** `sudo ufw status verbose`: list what remains. Report "only the `tailscale0` rule remains" only if that is what you see. If other rules remain whose effect on SSH you cannot tell, report 「不確定」 for "SSH only over Tailscale".
 4. The reader tests SSH to the Tailscale address from a new connection, with the original still open.
 
-Worst case: SSH from ordinary networks stops working, by design, and if Tailscale is not connected, SSH cannot be reached that way. Recovery: at the computer, or from the original connection, add a `22/tcp` rule again. The exact form is not in the sources: 先查再說 in the `ufw` manual.
+Worst case: where no other rule allows it, SSH from ordinary networks stops working (that is the aim), and if Tailscale is not connected, SSH cannot be reached that way. Recovery: at the computer, or from the original connection, add a `22/tcp` rule again. The exact form is not in the sources: 先查再說 in the `ufw` manual.
 
 **Order:** after part G, do any parts H–J the reader named ([other-fixes.md](other-fixes.md)). Do part Z only after those, as the very last change. Then go to SKILL.md Step 5.

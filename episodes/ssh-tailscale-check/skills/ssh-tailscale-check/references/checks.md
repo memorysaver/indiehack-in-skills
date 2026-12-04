@@ -61,12 +61,17 @@ If a program name is missing because seeing it needs `sudo`, write 「不確定�
 
 ## Check 3 — Keys (金鑰)
 
-**Private keys in `~/.ssh`:**
+**Private keys in `~/.ssh`.** This is a partial inventory, not a complete one. Say so in the report.
 
-1. List file names: `ls -a ~/.ssh` (†).
-2. Candidates are files `X` with a matching `X.pub` beside them (†, a heuristic). Never print a file to find out what it is.
-3. Type and fingerprint: `ssh-keygen -l -f ~/.ssh/X.pub` (`-l` shows the fingerprint of the public key file). With no `.pub`, write 「不確定」 for the fingerprint.
-4. Passphrase test, in exactly this form. It throws the output away and reports only success or failure (the `echo` part is †):
+1. List file names: `ls -a ~/.ssh` (†). Names only; never read a file's contents to work out what it is.
+2. Sort the names into groups, by name only (†, a heuristic):
+   - **Key pairs:** a file `X` with a matching `X.pub` beside it. `X` is treated as a private key candidate.
+   - **Public keys:** names ending in `.pub`.
+   - **`authorized_keys`**, and backup-looking names (such as `.bak`): listed below.
+   - **Unclassified:** every other name. A missing `.pub` does **not** mean a file is not a private key.
+3. For each key pair: type and fingerprint with `ssh-keygen -l -f ~/.ssh/X.pub` (`-l` shows the fingerprint of the public key file), and the passphrase test in step 5.
+4. **Unclassified names:** list them in the report (names only) under 「不確定」, and ask the reader whether any of them is a private key. Do not test or open them on your own. Only for a file the reader confirms is a private key, run the passphrase test in step 5. Its fingerprint is 「不確定」 unless a matching `.pub` exists.
+5. Passphrase test, in exactly this form. It throws the output away and reports only success or failure (the `echo` part is †):
 
    ```
    ssh-keygen -y -P '' -f <私鑰檔> > /dev/null 2>&1 && echo 成功 || echo 失敗

@@ -13,7 +13,7 @@
 - 檢查六件事：正在監聽的 port 與綁定位址、SSH 實際生效的設定與 OpenSSH 版本、金鑰（類型、指紋、有沒有 passphrase、authorized_keys）、防火牆、環境變數和家目錄裡有沒有明文的密碼或 API 金鑰（只列名稱和路徑）、Tailscale 位址與 SSH 是不是只在這個位址上等連線。
 - 報告分開寫「已確認的問題」和「要先確認的項目」，已確認的依嚴重程度排列，每項附一個修法建議，也寫出最壞會怎樣、怎麼回復。
 - 報告之後問你一次要不要一步步設定。你說要才開始，而且每一個會改東西的動作都先說明、等你明確同意才做，一次只做一個。
-- 動到 SSH 設定或防火牆之前，先確認你有一條回得來的路（人在電腦前面，或原本開著的連線不關）；沒有就不改。關登入密碼前先用第二個連線確認金鑰登得進去；改設定前備份真正要改的那個檔；改完先檢查語法、再讓 sshd 重讀設定；防火牆先放行 Tailscale 再擋其他。
+- 動到 SSH 設定、防火牆、authorized_keys 或更新 OpenSSH 之前，先確認你有一條回得來的路（人在電腦前面，或原本開著的連線不關）；沒有就不改。關登入密碼前先用第二個連線確認金鑰登得進去；改設定前備份真正要改的那個檔；改完先檢查語法、再讓 sshd 重讀設定；防火牆先放行 Tailscale 再擋其他。
 
 **它不會做什麼**
 
@@ -21,7 +21,7 @@
 - 不自己建立連線，不為了檢查去登入或試連服務。
 - 不把環境變數的值、檔案內容或私鑰內容貼進對話。
 - 不幫你裝軟體、不跑安裝腳本，也不指定手機要用哪個 SSH app。
-- 不保證安全；看不出來的地方會寫「不確定」。每個技術說法的官方出處，列在 `skills/ssh-tailscale-check/references/sources.md`。
+- 不保證安全；看不出來的地方會寫「不確定」。`skills/ssh-tailscale-check/references/sources.md` 分開列出官方原文、這個 skill 自己的流程規則、從原文推得的說法，以及沒有官方來源的 † 實作。
 
 **需要的環境**
 
@@ -48,8 +48,8 @@ A skill for your own coding agent (Claude Code, for example). It runs a **read-o
 - Six read-only checks: listening ports and their addresses; effective SSH settings and the OpenSSH version; keys (type, fingerprint, passphrase, `authorized_keys`); firewall; plaintext passwords or API keys in environment variables and the home folder (names and paths only); and the Tailscale address, plus whether SSH listens only on it.
 - A report that keeps confirmed problems apart from items still to confirm. Each confirmed problem comes with one suggested fix, its worst case, and how to recover.
 - An optional, one-time offer of guided setup. Every change is explained and waits for your explicit yes, one change at a time.
-- Before any SSH or firewall change, you need a confirmed way back in (you are at the computer, or an open connection stays open); without one, those changes are skipped. Key login is confirmed over a second connection before password login is turned off. The exact file that holds a setting is backed up before it is edited. `sshd -t` runs before `sshd` rereads its settings. `ufw` allows `tailscale0` before it denies anything. Removing the `22/tcp` rule, if you want it, is always the last step.
-- Every technical claim is mapped to an official source in [`references/sources.md`](skills/ssh-tailscale-check/references/sources.md).
+- Before any change that can affect SSH access or the firewall (including removing `authorized_keys` lines and updating OpenSSH), you need a confirmed way back in (you are at the computer, or an open connection stays open); without one, those changes are skipped. Key login is confirmed over a second connection before password login is turned off. The exact file that holds a setting is backed up before it is edited. `sshd -t` runs before `sshd` rereads its settings. `ufw` allows `tailscale0` before it denies anything. Removing the `22/tcp` rules, if you want it, is always the last step, after the remaining rules are checked.
+- [`references/sources.md`](skills/ssh-tailscale-check/references/sources.md) lists the official quotes behind the technical claims. It keeps them apart from the skill's own process rules, the inferences drawn from the quotes, and the † implementation choices that no official source covers.
 
 **What it does not do**
 

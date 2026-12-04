@@ -26,7 +26,7 @@ Opened from [../SKILL.md](../SKILL.md) whenever a term comes up for the first ti
 | API 金鑰 | 讓程式去用某個服務的一串鑰匙字串。跟 SSH 的金鑰是不同東西。 |
 | Tailscale | 把你自己的電腦和手機串成加密的私人網路（官方叫 tailnet），只有在這個私人網路裡的裝置能互相連。每台裝置會拿到一個 100.x.y.z 位址。 |
 | 100.x.y.z | Tailscale 給每台裝置的位址，來自 100.64.0.0/10 這一段。用 `tailscale ip -4` 可以查這台的。 |
-| CLI | 命令列工具，在打指令的視窗（終端機）裡用。iOS、Android 沒有 Tailscale 的 CLI，位址要在 app 裡看。 |
+| CLI | 命令列工具，在打指令的視窗（終端機）裡用。手機上的 Tailscale 位址，請在 Tailscale app 裡看。 |
 | sshd_config | sshd 的設定檔，預設在 /etc/ssh/sshd_config。它可以用 Include 引入別的設定檔（例如 sshd_config.d 資料夾裡的檔）；同一個設定項目，先讀到的值算數。 |
 | PasswordAuthentication | 能不能用登入密碼登入。預設是 yes。 |
 | KbdInteractiveAuthentication | 另一種會跳出來要你打密碼的登入方式。預設是 yes。 |

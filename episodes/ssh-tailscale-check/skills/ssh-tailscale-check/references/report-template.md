@@ -48,7 +48,7 @@ A guide only; give one sentence of reasoning each time.
 
 ## Fixes you may suggest
 
-Suggest only these. Each one waits for the reader to name it. Then it goes through the lock-out safeguards (if it touches SSH or the firewall) and the consent steps in [../SKILL.md](../SKILL.md). The guided step is in the file named.
+Suggest only these. Each one waits for the reader to name it. Then it goes through the lock-out safeguards (if it can affect SSH access or the firewall, including removing `authorized_keys` lines and updating OpenSSH) and the consent steps in [../SKILL.md](../SKILL.md). The guided step is in the file named.
 
 | Confirmed finding | Suggested fix | Worst case | How to recover | Guided in |
 |---|---|---|---|---|
@@ -59,10 +59,10 @@ Suggest only these. Each one waits for the reader to name it. Then it goes throu
 | Firewall off | Linux `ufw`: allow `tailscale0` first, confirm with `ufw status`, then `default deny incoming`, then `enable`. Mac: turn on the firewall following Apple's instructions | The firewall blocks the SSH you rely on | The original connection, or at the computer; undo the last firewall step | lockdown.md G |
 | Private key confirmed without a passphrase | `ssh-keygen -p`, typed by the reader in their own terminal. On a Mac, optionally `ssh-add --apple-use-keychain` to keep the passphrase in the keychain | A forgotten passphrase leaves that key unusable | Make a new key and put its public key on the machines again | guided-setup.md B |
 | Several devices sharing one key | One key per device | — | — | guided-setup.md B |
-| Unrecognised keys or `.bak` files in `authorized_keys` | The reader decides. Removing each line is its own yes, after a backup of the file | A device whose key was removed can no longer log in | Restore the backup | guided-setup.md B |
+| Unrecognised keys or `.bak` files in `authorized_keys` | The reader decides. Removing each line is its own yes, after a confirmed way back in and a backup of the file, followed by a new-connection test with a key that stays | A device whose key was removed can no longer log in | Restore the backup | guided-setup.md B |
 | A secret the reader **confirms** is stored in an environment variable or file | Replace (rotate) that password or key. Where to keep it instead is the reader's decision; the sources do not say | A program that relied on it stops working until set up again | Set it up again | other-fixes.md I |
 | No Tailscale, or SSH not only on the Tailscale address | Put the devices on one Tailscale network (same account), then parts E and G | — | — | guided-setup.md A |
-| Older OpenSSH | Keep both ends updated; see what the OpenSSH post-quantum page says. How to update depends on the system: 先查再說 | — | — | other-fixes.md J |
+| Older OpenSSH | Keep both ends updated; see what the OpenSSH post-quantum page says. How to update depends on the system: 先查再說. An update touches SSH, so it needs the lock-out safeguards, a known scope and an acceptance test; otherwise it is left as not done | — | — | other-fixes.md J |
 
 ## Lock-out safeguards to list under any SSH or firewall fix
 
@@ -70,4 +70,4 @@ Suggest only these. Each one waits for the reader to name it. Then it goes throu
 2. Before turning off password login, confirm key login over a **second** connection.
 3. Back up the exact file that holds the keyword (it may be in `/etc/ssh/sshd_config.d/`), then check the effective values with `sudo sshd -T`.
 4. `sudo sshd -t` must show no error before `sshd` rereads its settings, using your system's service-management command. If you are not sure which command, ask first or check the system's documentation. Then test with a new connection.
-5. `ufw`: `allow in on tailscale0` → confirm with `status` → `default deny incoming` → `enable`, each as its own step. Removing `22/tcp` comes last of all, only after testing SSH over the Tailscale address in a second window.
+5. `ufw`: `allow in on tailscale0` → confirm with `status` → `default deny incoming` → `enable`, each as its own step. Removing `22/tcp` comes last of all, only after testing SSH over the Tailscale address in a second window and checking the remaining rules. Whether SSH then works only over Tailscale depends on those rules.
