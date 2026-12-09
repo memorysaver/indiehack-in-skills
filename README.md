@@ -33,6 +33,7 @@ Steps 1–2 of the master flow (research and measurements) start right away; the
 |---|---|
 | [澀谷十字路口 Short (Shibuya Crossing)](episodes/shibuya-crossing/) | 我們如何用官方開放資料研究、建模、渲染並包裝這支插畫風澀谷十字路口短片 · How we researched, modelled, rendered and packaged the illustrated Shibuya scramble short |
 | [SSH & Tailscale check](episodes/ssh-tailscale-check/) | A read-only SSH and Tailscale check of your Mac or Linux computer, then optional step-by-step setup: phone to computer, SSH keys, password login off, firewall |
+| [Aim-high prompt](episodes/prompt-to-aim-high/) | Drafts an ambitious prompt and an external scoring sheet for your coding agent (goal, done condition, boundaries, stop limits), then hands it over to run in a new conversation; it never runs the prompt itself |
 
 ## Licence
 
